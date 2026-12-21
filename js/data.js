@@ -89,6 +89,7 @@ const CATEGORIES = [
       item('butterfly', '🦋', 'فَراشة', 'der Schmetterling'),
       item('giraffe', '🦒', 'زَرافة', 'die Giraffe'),
       item('bear', '🐻', 'دُبّ', 'der Bär'),
+      item('frog', '🐸', 'ضِفْدَع', 'der Frosch'),
     ],
   },
   {
