@@ -1,6 +1,6 @@
 // Serves the app from the cache so it opens offline, and refreshes the cache from the network in the background.
 // Bump VERSION when files are added or removed, so old caches are cleared.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `first-words-${VERSION}`;
 const FILES = [
   './',

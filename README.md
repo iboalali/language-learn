@@ -8,7 +8,7 @@ Plain HTML, CSS and JavaScript with no build step. Open `index.html` in a browse
 
 The app is a progressive web app (PWA). On a phone or tablet, use the browser's "Add to Home screen" or "Install app" menu item to get it as an app with its own icon and no browser bars. After the first visit it also opens without a network connection.
 
-`sw.js` is the service worker. It serves every file from its cache and refreshes the cache in the background, so a change shows up on the visit after the one that downloaded it. Add new files to its `FILES` list, and bump `VERSION` when files are added or removed. The icons in `icons/` were rendered from the app's own style: the 🍎 card on the mix tile's gradient.
+`sw.js` is the service worker. It serves every file from its cache and refreshes the cache in the background, so a change shows up on the visit after the one that downloaded it. Add new files to its `FILES` list, and bump `VERSION` when files are added or removed. The icons in `icons/` were rendered from the app's own style: the 🐱 card on the mix tile's gradient.
 
 ## Content
 
