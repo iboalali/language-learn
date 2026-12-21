@@ -12,6 +12,12 @@ All words live in `js/data.js`:
 - `CATEGORIES` holds the categories and their items. Each item has an emoji and a name per language.
 - An item can take `img` (a picture file shown instead of the emoji) and `audio` (`{ ar: 'audio/ar/apple.mp3' }`, a recording played instead of the device voice).
 
+## Recording your own voice
+
+Long-press the title (about 1.5 seconds) to open recording mode. Tap a picture to record its word, or, inside a category, the title to record the category name. Badges show what is recorded. Tap Done, or long-press the title again, to leave.
+
+Recordings stay on the device, in the browser's IndexedDB, one per language and item. Silence at the start and end is trimmed. A card plays its recording first, then a bundled `audio` file, then the device voice. Recording needs the microphone, so the page must be served over `https://` or from `localhost`.
+
 ## Voice
 
 Without a recording, the app uses the browser's text-to-speech (Web Speech API). That needs an Arabic or German voice on the device. Android with Google text-to-speech and iOS/macOS have both. Desktop Linux usually has none, and the app shows a warning then.

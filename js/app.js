@@ -1,5 +1,6 @@
 (() => {
   const LANG_KEY = 'language';
+  const LONG_PRESS_MS = 1500;
   const enabledLangs = Object.keys(LANGUAGES).filter((code) => LANGUAGES[code].enabled);
   const savedLang = localStorage.getItem(LANG_KEY);
   let lang = enabledLangs.includes(savedLang) ? savedLang : enabledLangs[0];
@@ -12,8 +13,8 @@
   let voicesChecked = false;
   let currentAudio = null;
   let speakOnOpen = false;
+  let parentMode = false;
   const dismissedNotices = new Set();
-
 
   function loadVoices(final = false) {
     voices = speech ? speech.getVoices() : [];
@@ -32,6 +33,10 @@
     );
   }
 
+  function recKey(entry) {
+    return `${lang}/${entry.items ? 'category:' : ''}${entry.id}`;
+  }
+
   function stopSpeaking() {
     if (currentAudio) {
       currentAudio.pause();
@@ -41,10 +46,11 @@
     document.querySelectorAll('.speaking').forEach((el) => el.classList.remove('speaking'));
   }
 
+  // Plays the parent's recording if there is one, then a bundled file, then the device voice.
   function say(entry, onEnd = () => {}) {
     stopSpeaking();
 
-    const file = entry.audio && entry.audio[lang];
+    const file = Recordings.url(recKey(entry)) || (entry.audio && entry.audio[lang]);
     if (file) {
       const audio = new Audio(file);
       currentAudio = audio;
@@ -77,9 +83,8 @@
       message = `No ${LANGUAGES[lang].englishName} voice found on this device. Add one in the system text-to-speech settings. Tap to hide.`;
     }
     notice.textContent = message;
-    notice.hidden = !message || dismissedNotices.has(message);
+    notice.hidden = parentMode || !message || dismissedNotices.has(message);
   }
-
 
   function el(tag, props = {}, children = []) {
     const node = document.createElement(tag);
@@ -103,6 +108,26 @@
     node.classList.add('pop');
   }
 
+  function onLongPress(node, fn) {
+    let timer = null;
+    const cancel = () => clearTimeout(timer);
+    node.addEventListener('pointerdown', () => {
+      node.longPressed = false;
+      cancel();
+      timer = setTimeout(() => {
+        node.longPressed = true;
+        fn();
+      }, LONG_PRESS_MS);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach((type) => node.addEventListener(type, cancel));
+  }
+
+  function toggleParentMode() {
+    parentMode = !parentMode;
+    stopSpeaking();
+    render();
+  }
+
   function languageSwitch() {
     if (enabledLangs.length < 2) return null;
     return el(
@@ -124,30 +149,147 @@
     );
   }
 
-  function renderHome() {
-    const header = el('header', { className: 'topbar' }, [
-      el('h1', { className: 'title', textContent: LANGUAGES[lang].title }),
-      languageSwitch(),
+  function parentBar(message) {
+    if (!parentMode) return null;
+    const done = el('button', { className: 'parent-done', textContent: 'Done' });
+    done.addEventListener('click', toggleParentMode);
+    const text = Recordings.supported()
+      ? message
+      : 'This browser cannot record audio. Recording needs a recent browser and an https:// or localhost address.';
+    return el('div', { className: 'parent-bar', dir: 'ltr' }, [el('span', { textContent: text }), done]);
+  }
+
+  function recordBadge(entry) {
+    if (!parentMode) return null;
+    const done = Boolean(Recordings.url(recKey(entry)));
+    return el('span', { className: 'badge' + (done ? ' done' : ''), textContent: done ? '✓' : '•' });
+  }
+
+  function openRecorder(entry, color, onChange = () => {}) {
+    stopSpeaking();
+    const key = recKey(entry);
+    let session = null;
+
+    const status = el('p', { className: 'rec-status' });
+    const recordBtn = el('button', { className: 'rec-btn rec-record' });
+    const playBtn = el('button', { className: 'rec-btn', textContent: '▶ Play' });
+    const deleteBtn = el('button', { className: 'rec-btn', textContent: 'Delete' });
+    const closeBtn = el('button', { className: 'rec-btn rec-close', textContent: 'Close' });
+
+    const heading = el('div', { className: 'rec-heading' }, [
+      picture(entry),
+      el('div', { className: 'rec-word', textContent: entry.name[lang], lang, dir: LANGUAGES[lang].dir }),
     ]);
+    const dialog = el('dialog', { className: 'recorder', dir: 'ltr' }, [
+      heading,
+      status,
+      el('div', { className: 'rec-actions' }, [recordBtn, playBtn, deleteBtn, closeBtn]),
+    ]);
+    dialog.style.setProperty('--c', color);
+
+    function refresh(message) {
+      const has = Boolean(Recordings.url(key));
+      status.textContent =
+        message || (has ? 'Recorded. Tap Play to listen, or record again.' : 'No recording yet.');
+      recordBtn.textContent = session ? '■ Stop' : has ? '● Record again' : '● Record';
+      recordBtn.classList.toggle('recording', Boolean(session));
+      playBtn.disabled = !has || Boolean(session);
+      deleteBtn.disabled = !has || Boolean(session);
+    }
+
+    async function finish() {
+      const current = session;
+      session = null;
+      refresh('Saving…');
+      try {
+        await Recordings.save(key, await current.stop());
+        onChange();
+        refresh();
+        say(entry);
+      } catch (err) {
+        refresh('Saving failed: ' + (err.message || err.name));
+      }
+    }
+
+    recordBtn.addEventListener('click', async () => {
+      if (session) {
+        finish();
+        return;
+      }
+      stopSpeaking();
+      try {
+        session = await Recordings.capture();
+      } catch (err) {
+        refresh('The microphone is not available: ' + (err.message || err.name));
+        return;
+      }
+      const started = session;
+      started.done.then(() => {
+        if (session === started) finish();
+      });
+      refresh(`Recording… Say the word, then tap Stop (at most ${Recordings.MAX_SECONDS} seconds).`);
+    });
+
+    playBtn.addEventListener('click', () => say(entry));
+
+    deleteBtn.addEventListener('click', async () => {
+      if (!confirm('Delete this recording?')) return;
+      await Recordings.remove(key);
+      onChange();
+      refresh();
+    });
+
+    closeBtn.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => {
+      if (session) {
+        const discarded = session;
+        session = null;
+        discarded.stop();
+      }
+      stopSpeaking();
+      dialog.remove();
+    });
+
+    refresh();
+    document.body.append(dialog);
+    dialog.showModal();
+  }
+
+  function renderHome() {
+    const title = el('h1', { className: 'title', textContent: LANGUAGES[lang].title });
+    onLongPress(title, toggleParentMode);
+
+    const header = el('header', { className: 'topbar' }, [title, languageSwitch()]);
 
     const grid = el(
       'div',
       { className: 'grid' },
       CATEGORIES.map((cat) => {
+        const recorded = cat.items.filter((entry) => Recordings.url(recKey(entry))).length;
         const tile = el('button', { className: 'tile' }, [
           picture(cat),
           el('span', { className: 'label', textContent: cat.name[lang] }),
+          parentMode
+            ? el('span', {
+                className: 'badge' + (recorded === cat.items.length ? ' done' : ''),
+                textContent: `${recorded}/${cat.items.length}`,
+              })
+            : null,
         ]);
         tile.style.setProperty('--c', cat.color);
         tile.addEventListener('click', () => {
-          speakOnOpen = true;
+          speakOnOpen = !parentMode;
           location.hash = '#/' + cat.id;
         });
         return tile;
       })
     );
 
-    app.replaceChildren(header, grid);
+    app.replaceChildren(
+      header,
+      parentBar('Recording mode. Open a category, then tap a picture to record its word.'),
+      grid
+    );
   }
 
   function renderCategory(cat) {
@@ -160,8 +302,14 @@
     const titleBtn = el('button', { className: 'title title-btn' }, [
       el('span', { className: 'title-emoji', textContent: cat.emoji }),
       el('span', { textContent: cat.name[lang] }),
+      recordBadge(cat),
     ]);
-    titleBtn.addEventListener('click', () => say(cat));
+    titleBtn.addEventListener('click', () => {
+      if (titleBtn.longPressed) return;
+      if (parentMode) openRecorder(cat, cat.color, render);
+      else say(cat);
+    });
+    onLongPress(titleBtn, toggleParentMode);
 
     const header = el('header', { className: 'topbar' }, [back, titleBtn]);
 
@@ -172,9 +320,14 @@
         const card = el('button', { className: 'card' }, [
           picture(entry),
           el('span', { className: 'label', textContent: entry.name[lang] }),
+          recordBadge(entry),
         ]);
         card.style.setProperty('--c', cat.color);
         card.addEventListener('click', () => {
+          if (parentMode) {
+            openRecorder(entry, cat.color, () => card.querySelector('.badge')?.replaceWith(recordBadge(entry)));
+            return;
+          }
           pop(card);
           say(entry, () => card.classList.remove('speaking'));
           card.classList.add('speaking');
@@ -183,7 +336,11 @@
       })
     );
 
-    app.replaceChildren(header, grid);
+    app.replaceChildren(
+      header,
+      parentBar('Recording mode. Tap a picture to record its word, or the title to record the category name.'),
+      grid
+    );
     document.body.style.setProperty('--page', cat.color);
 
     if (speakOnOpen) say(cat);
@@ -196,6 +353,7 @@
     document.documentElement.dir = dir;
     document.title = LANGUAGES[lang].title;
     document.body.style.removeProperty('--page');
+    document.body.classList.toggle('parent-mode', parentMode);
 
     const id = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
     const cat = CATEGORIES.find((c) => c.id === id);
@@ -210,7 +368,6 @@
     updateNotice();
   }
 
-
   if (speech) {
     loadVoices();
     speech.addEventListener?.('voiceschanged', () => loadVoices());
@@ -224,5 +381,7 @@
   });
   document.addEventListener('contextmenu', (e) => e.preventDefault());
   window.addEventListener('hashchange', render);
-  render();
+  Recordings.load()
+    .catch(() => {})
+    .finally(render);
 })();

@@ -1,6 +1,6 @@
 # TODO
 
-- [ ] Record your own audio for each card (objects and categories), save it locally, and play it back when the card is pressed.
+- [x] Record your own audio for each card (objects and categories), save it locally, and play it back when the card is pressed.
   - Record in the browser with the microphone (`MediaRecorder`).
   - Save each recording on the device in IndexedDB, keyed by language and item id (e.g. `ar/apple`), so it survives reloads and works offline.
   - On press, play the saved recording. Fall back to a bundled `audio` file, then to the device voice.
