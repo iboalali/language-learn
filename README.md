@@ -33,7 +33,7 @@ The round button next to the language switch picks the theme: 🌓 follows the s
 
 ## Recording your own voice
 
-Long-press the title (about 1.5 seconds) to open recording mode. Tap a picture to record its word, or, inside a category, the title to record the category name. Swiping moves to the next card without speaking. Badges show what is recorded. Tap Done, or long-press the title again, to leave.
+Open Settings (⚙️ on the home screen) and tap "Turn on recording mode", or long-press the title (about 1.5 seconds). Tap a picture to record its word, or, inside a category, the title to record the category name. Swiping moves to the next card without speaking. Badges show what is recorded. Tap Done, or long-press the title again, to leave.
 
 Recordings stay on the device, in the browser's IndexedDB, one per language and item. Silence at the start and end is trimmed. A card plays its recording first, then a bundled `audio` file, then the device voice. Recording needs the microphone, so the page must be served over `https://` or from `localhost`.
 

@@ -212,6 +212,12 @@
     const status = el('p', { className: 'settings-status', role: 'status' });
     const show = (text) => (status.textContent = text);
 
+    const modeBtn = el('button', { className: 'rec-btn settings-mode', textContent: t(parentMode ? 'recordModeOff' : 'recordModeOn') });
+    modeBtn.addEventListener('click', () => {
+      parentMode = !parentMode;
+      dialog.close();
+    });
+
     const saveBtn = el('button', { className: 'rec-btn', textContent: t('backupSave') });
     saveBtn.addEventListener('click', async () => {
       try {
@@ -248,6 +254,9 @@
     const closeBtn = el('button', { className: 'rec-btn rec-close', textContent: t('close') });
     const dialog = el('dialog', { className: 'recorder settings' }, [
       el('h2', { className: 'settings-title', textContent: t('settings') }),
+      el('h3', { className: 'settings-heading', textContent: t('recordModeTitle') }),
+      el('p', { className: 'settings-help', textContent: t('recordModeHelp') }),
+      el('div', { className: 'settings-actions' }, [modeBtn]),
       el('h3', { className: 'settings-heading', textContent: t('backupTitle') }),
       el('p', { className: 'settings-help', textContent: t('backupHelp') }),
       el('div', { className: 'settings-actions' }, [saveBtn, restoreBtn, input]),

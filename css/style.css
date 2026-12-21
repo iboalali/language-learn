@@ -528,6 +528,10 @@ button {
   gap: 10px;
 }
 
+.settings-actions + .settings-heading {
+  margin-top: 24px;
+}
+
 .settings-status {
   min-height: 1.4em;
   margin: 12px 0 4px;
