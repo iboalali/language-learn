@@ -516,7 +516,7 @@ button {
 
 .rec-close {
   grid-column: 1 / -1;
-  background: none;
+  width: 100%;
 }
 
 .settings-title {
