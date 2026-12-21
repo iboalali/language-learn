@@ -477,6 +477,7 @@ button {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
+  align-content: start;
 }
 
 .rec-btn {
@@ -501,6 +502,16 @@ button {
 
 .rec-record.recording {
   animation: pulse 1s ease-in-out infinite;
+}
+
+.rec-danger {
+  grid-column: 1 / -1;
+  background: #e5484d;
+  color: #fff;
+}
+
+.rec-cancel {
+  grid-column: 1 / -1;
 }
 
 .rec-close {

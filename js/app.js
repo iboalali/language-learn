@@ -293,11 +293,10 @@
       picture(entry),
       el('div', { className: 'rec-word', textContent: entry.name[lang] }),
     ]);
-    const dialog = el('dialog', { className: 'recorder' }, [
-      heading,
-      status,
-      el('div', { className: 'rec-actions' }, [recordBtn, playBtn, deleteBtn, closeBtn]),
-    ]);
+    const confirmBtn = el('button', { className: 'rec-btn rec-danger', textContent: t('delete') });
+    const cancelBtn = el('button', { className: 'rec-btn rec-cancel', textContent: t('cancel') });
+    const actions = el('div', { className: 'rec-actions' }, [recordBtn, playBtn, deleteBtn, closeBtn]);
+    const dialog = el('dialog', { className: 'recorder' }, [heading, status, actions]);
     dialog.style.setProperty('--c', color);
 
     function refresh(message) {
@@ -344,11 +343,30 @@
 
     playBtn.addEventListener('click', () => say(entry));
 
-    deleteBtn.addEventListener('click', async () => {
-      if (!confirm(t('confirmDelete'))) return;
+    deleteBtn.addEventListener('click', () => {
+      stopSpeaking();
+      status.textContent = t('confirmDelete');
+      actions.style.minHeight = `${actions.offsetHeight}px`;
+      actions.replaceChildren(confirmBtn, cancelBtn);
+      cancelBtn.focus();
+    });
+
+    function endConfirm() {
+      actions.replaceChildren(recordBtn, playBtn, deleteBtn, closeBtn);
+      actions.style.minHeight = '';
+      refresh();
+    }
+
+    cancelBtn.addEventListener('click', () => {
+      endConfirm();
+      deleteBtn.focus();
+    });
+
+    confirmBtn.addEventListener('click', async () => {
       await Recordings.remove(key);
       onChange();
-      refresh();
+      endConfirm();
+      recordBtn.focus();
     });
 
     closeBtn.addEventListener('click', () => dialog.close());
