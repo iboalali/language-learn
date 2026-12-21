@@ -12,4 +12,4 @@
 - [x] Add a randomizer: a list of random cards drawn from all categories.
 - [x] Add German language support and a language switcher.
 - [ ] Test the German voice on a phone.
-- [ ] Add a dark theme and a theme switcher (light, dark, follow the system).
+- [x] Add a dark theme and a theme switcher (light, dark, follow the system).

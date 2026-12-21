@@ -18,6 +18,8 @@ The home screen shows the categories. A category shows one big card at a time: t
 
 The 🎲 tile (مُنَوَّعات) opens 20 random cards from all categories, each in its category's color. It reshuffles every time it is opened. `MIX` in `js/data.js` sets its name, color and size.
 
+The round button next to the language switch picks the theme: 🌓 follows the system's light or dark setting, ☀️ is always light and 🌙 always dark. The choice is remembered.
+
 ## Recording your own voice
 
 Long-press the title (about 1.5 seconds) to open recording mode. Tap a picture to record its word, or, inside a category, the title to record the category name. Swiping moves to the next card without speaking. Badges show what is recorded. Tap Done, or long-press the title again, to leave.

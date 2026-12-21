@@ -1,5 +1,11 @@
 (() => {
   const LANG_KEY = 'language';
+  const THEME_KEY = 'theme';
+  const THEMES = [
+    { id: 'auto', icon: '🌓', label: 'Theme: follow the system' },
+    { id: 'light', icon: '☀️', label: 'Theme: light' },
+    { id: 'dark', icon: '🌙', label: 'Theme: dark' },
+  ];
   const LONG_PRESS_MS = 1500;
   const enabledLangs = Object.keys(LANGUAGES).filter((code) => LANGUAGES[code].enabled);
   const savedLang = localStorage.getItem(LANG_KEY);
@@ -8,6 +14,7 @@
   const app = document.getElementById('app');
   const notice = document.getElementById('notice');
   const speech = window.speechSynthesis || null;
+  const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
   let voices = [];
   let voicesChecked = false;
@@ -132,6 +139,31 @@
     parentMode = !parentMode;
     stopSpeaking();
     render();
+  }
+
+  function currentTheme() {
+    return THEMES.find((t) => t.id === localStorage.getItem(THEME_KEY)) || THEMES[0];
+  }
+
+  function applyTheme() {
+    const { id } = currentTheme();
+    if (id === 'auto') delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = id;
+    const dark = id === 'dark' || (id === 'auto' && darkQuery.matches);
+    document.querySelector('meta[name="theme-color"]').content = dark ? '#1c1a24' : '#fff8ee';
+  }
+
+  function themeButton() {
+    const theme = currentTheme();
+    const button = el('button', { className: 'theme-btn', textContent: theme.icon, ariaLabel: theme.label, title: theme.label });
+    button.addEventListener('click', () => {
+      const next = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
+      if (next.id === 'auto') localStorage.removeItem(THEME_KEY);
+      else localStorage.setItem(THEME_KEY, next.id);
+      applyTheme();
+      button.replaceWith(themeButton());
+    });
+    return button;
   }
 
   function languageSwitch() {
@@ -269,7 +301,10 @@
     const title = el('h1', { className: 'title', textContent: LANGUAGES[lang].title });
     onLongPress(title, toggleParentMode);
 
-    const header = el('header', { className: 'topbar' }, [title, languageSwitch()]);
+    const header = el('header', { className: 'topbar home-bar' }, [
+      title,
+      el('div', { className: 'controls' }, [themeButton(), languageSwitch()]),
+    ]);
 
     const mixTile = el('button', { className: 'tile mix-tile' }, [
       picture(MIX),
@@ -536,6 +571,9 @@
     // Some browsers fill the voice list late and never fire voiceschanged.
     setTimeout(() => loadVoices(true), 1500);
   }
+
+  applyTheme();
+  darkQuery.addEventListener('change', applyTheme);
 
   notice.addEventListener('click', () => {
     dismissedNotices.add(notice.textContent);
