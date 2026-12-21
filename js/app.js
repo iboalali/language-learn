@@ -22,7 +22,6 @@
   let currentAudio = null;
   let speakOnOpen = false;
   let parentMode = false;
-  let parentStatus = '';
   let keyHandler = null;
   let viewCleanup = null;
   let swipeHintShown = false;
@@ -144,7 +143,6 @@
 
   function toggleParentMode() {
     parentMode = !parentMode;
-    parentStatus = '';
     stopSpeaking();
     render();
   }
@@ -195,30 +193,30 @@
     );
   }
 
-  function parentBar(message, actions = null) {
+  function parentBar(message) {
     if (!parentMode) return null;
     const done = el('button', { className: 'parent-done', textContent: t('done') });
     done.addEventListener('click', toggleParentMode);
     const text = Recordings.supported() ? message : t('cannotRecord');
-    return el('div', { className: 'parent-bar' }, [
-      el('span', { className: 'parent-text', textContent: text }),
-      done,
-      actions,
-      parentStatus ? el('p', { className: 'parent-status', textContent: parentStatus, role: 'status' }) : null,
-    ]);
+    return el('div', { className: 'parent-bar' }, [el('span', { textContent: text }), done]);
   }
 
-  function showParentStatus(text) {
-    parentStatus = text;
-    render();
+  function settingsButton() {
+    const button = el('button', { className: 'theme-btn', textContent: '⚙️', ariaLabel: t('settings'), title: t('settings') });
+    button.addEventListener('click', openSettings);
+    return button;
   }
 
-  function backupActions() {
-    const saveBtn = el('button', { className: 'parent-action', textContent: t('backupSave') });
+  function openSettings() {
+    stopSpeaking();
+    const status = el('p', { className: 'settings-status', role: 'status' });
+    const show = (text) => (status.textContent = text);
+
+    const saveBtn = el('button', { className: 'rec-btn', textContent: t('backupSave') });
     saveBtn.addEventListener('click', async () => {
       try {
         const { count, blob } = await Recordings.exportBackup();
-        if (!count) return showParentStatus(t('backupEmpty'));
+        if (!count) return show(t('backupEmpty'));
         const link = el('a', {
           href: URL.createObjectURL(blob),
           download: `first-words-recordings-${new Date().toISOString().slice(0, 10)}.json`,
@@ -227,9 +225,9 @@
         link.click();
         link.remove();
         setTimeout(() => URL.revokeObjectURL(link.href), 60000);
-        showParentStatus(t('backupSaved', count));
+        show(t('backupSaved', count));
       } catch (err) {
-        showParentStatus(t('saveFailed') + (err.message || err.name));
+        show(t('saveFailed') + (err.message || err.name));
       }
     });
 
@@ -238,15 +236,31 @@
       const file = input.files[0];
       if (!file) return;
       try {
-        showParentStatus(t('backupRestored', await Recordings.importBackup(file)));
+        show(t('backupRestored', await Recordings.importBackup(file)));
       } catch {
-        showParentStatus(t('backupInvalid'));
+        show(t('backupInvalid'));
       }
+      input.value = '';
     });
-    const restoreBtn = el('button', { className: 'parent-action', textContent: t('backupRestore') });
+    const restoreBtn = el('button', { className: 'rec-btn', textContent: t('backupRestore') });
     restoreBtn.addEventListener('click', () => input.click());
 
-    return el('div', { className: 'parent-actions' }, [saveBtn, restoreBtn, input]);
+    const closeBtn = el('button', { className: 'rec-btn rec-close', textContent: t('close') });
+    const dialog = el('dialog', { className: 'recorder settings' }, [
+      el('h2', { className: 'settings-title', textContent: t('settings') }),
+      el('h3', { className: 'settings-heading', textContent: t('backupTitle') }),
+      el('p', { className: 'settings-help', textContent: t('backupHelp') }),
+      el('div', { className: 'settings-actions' }, [saveBtn, restoreBtn, input]),
+      status,
+      closeBtn,
+    ]);
+    closeBtn.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => {
+      dialog.remove();
+      render();
+    });
+    document.body.append(dialog);
+    dialog.showModal();
   }
 
   function recordBadge(entry) {
@@ -354,7 +368,7 @@
 
     const header = el('header', { className: 'topbar home-bar' }, [
       title,
-      el('div', { className: 'controls' }, [themeButton(), languageSwitch()]),
+      el('div', { className: 'controls' }, [settingsButton(), themeButton(), languageSwitch()]),
     ]);
 
     const mixTile = el('button', { className: 'tile mix-tile' }, [
@@ -394,7 +408,7 @@
     );
     grid.append(mixTile);
 
-    mount(header, parentBar(t('parentHome'), Recordings.supported() ? backupActions() : null), grid);
+    mount(header, parentBar(t('parentHome')), grid);
   }
 
   function renderCategory(cat) {

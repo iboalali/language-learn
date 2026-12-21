@@ -399,36 +399,6 @@ button {
   font-size: 0.95rem;
 }
 
-.parent-bar {
-  flex-wrap: wrap;
-}
-
-.parent-text {
-  flex: 1;
-}
-
-.parent-actions {
-  display: flex;
-  flex-basis: 100%;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.parent-action {
-  padding: 8px 14px;
-  border: 2px solid color-mix(in srgb, var(--inverse-ink) 50%, transparent);
-  border-radius: 999px;
-  background: none;
-  color: var(--inverse-ink);
-  font-weight: 700;
-}
-
-.parent-status {
-  flex-basis: 100%;
-  margin: 0;
-  font-weight: 700;
-}
-
 .parent-done {
   flex: none;
   padding: 10px 18px;
@@ -536,6 +506,32 @@ button {
 .rec-close {
   grid-column: 1 / -1;
   background: none;
+}
+
+.settings-title {
+  margin: 0 0 16px;
+  font-size: 1.6rem;
+}
+
+.settings-heading {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.settings-help {
+  margin: 6px 0 14px;
+  color: var(--muted);
+}
+
+.settings-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.settings-status {
+  min-height: 1.4em;
+  margin: 12px 0 4px;
+  font-weight: 700;
 }
 
 @keyframes pulse {

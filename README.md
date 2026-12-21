@@ -37,7 +37,7 @@ Long-press the title (about 1.5 seconds) to open recording mode. Tap a picture t
 
 Recordings stay on the device, in the browser's IndexedDB, one per language and item. Silence at the start and end is trimmed. A card plays its recording first, then a bundled `audio` file, then the device voice. Recording needs the microphone, so the page must be served over `https://` or from `localhost`.
 
-Recordings live only in the browser they were made in. To keep them safe or move them to another device, use the backup buttons in recording mode on the home screen. "Save backup" downloads every recording, in all languages, as one `first-words-recordings-<date>.json` file. "Restore backup" reads such a file and adds its recordings, replacing recordings of the same word in the same language; other recordings stay.
+Recordings live only in the browser they were made in. To keep them safe or move them to another device, open Settings (the ⚙️ button on the home screen). "Save backup" downloads every recording, in all languages, as one `first-words-recordings-<date>.json` file. "Restore backup" reads such a file and adds its recordings, replacing recordings of the same word in the same language; other recordings stay.
 
 ## Voice
 
