@@ -153,42 +153,52 @@ const Recordings = (() => {
     return new Blob([buffer], { type: 'audio/wav' });
   }
 
-  // A backup is one JSON file: { app, version, exported, recordings: [{ key, audio }] }, audio as a data: URL.
+  const EXTENSIONS = { 'audio/wav': 'wav', 'audio/webm': 'webm', 'audio/mp4': 'mp4', 'audio/ogg': 'ogg' };
+  const BACKUP_PATH = /(?:^|\/)([a-z]{2})\/([\w-]+)\.(wav|webm|mp4|ogg)$/;
+
+  // A backup is a ZIP with one audio file per recording: "ar/apple.wav", "ar/category-fruits.wav".
   async function exportBackup() {
     const [keys, blobs] = await Promise.all([
       request('readonly', (s) => s.getAllKeys()),
       request('readonly', (s) => s.getAll()),
     ]);
-    const recordings = await Promise.all(keys.map(async (key, i) => ({ key, audio: await toDataUrl(blobs[i]) })));
-    const backup = { app: DB_NAME, version: 1, exported: new Date().toISOString(), recordings };
-    return { count: keys.length, blob: new Blob([JSON.stringify(backup)], { type: 'application/json' }) };
+    const files = keys.map((key, i) => ({
+      name: `${key.replace(':', '-')}.${EXTENSIONS[blobs[i].type.split(';')[0]] || 'webm'}`,
+      blob: blobs[i],
+    }));
+    return { count: files.length, blob: await Zip.write(files) };
   }
 
   // Adds the backup's recordings, replacing recordings of the same word and language. Returns how many it restored.
   async function importBackup(file) {
-    let backup;
-    try {
-      backup = JSON.parse(await file.text());
-    } catch {
-      throw new Error('not a backup');
-    }
-    if (backup?.app !== DB_NAME || !Array.isArray(backup.recordings)) throw new Error('not a backup');
-    let count = 0;
-    for (const { key, audio } of backup.recordings) {
-      if (typeof key !== 'string' || typeof audio !== 'string' || !audio.startsWith('data:audio/')) continue;
-      await save(key, await (await fetch(audio)).blob());
-      count++;
-    }
-    return count;
+    const isZip = (await file.slice(0, 2).text()) === 'PK';
+    const recordings = isZip ? await readZip(file) : await readJson(file);
+    if (!recordings.length) throw new Error('not a backup');
+    for (const { key, blob } of recordings) await save(key, blob);
+    return recordings.length;
   }
 
-  function toDataUrl(blob) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = () => reject(reader.error);
-      reader.readAsDataURL(blob);
-    });
+  async function readZip(file) {
+    const recordings = [];
+    for (const { name, bytes } of await Zip.read(file)) {
+      const [, language, id, extension] = name.match(BACKUP_PATH) || [];
+      if (!LANGUAGES[language]) continue;
+      recordings.push({
+        key: `${language}/${id.replace(/^category-/, 'category:')}`,
+        blob: new Blob([bytes], { type: `audio/${extension}` }),
+      });
+    }
+    return recordings;
+  }
+
+  // Backups can also be JSON: { app, recordings: [{ key, audio }] }, with audio as a data: URL.
+  async function readJson(file) {
+    const backup = JSON.parse(await file.text());
+    if (backup?.app !== DB_NAME || !Array.isArray(backup.recordings)) throw new Error('not a backup');
+    const valid = backup.recordings.filter(
+      ({ key, audio }) => typeof key === 'string' && typeof audio === 'string' && audio.startsWith('data:audio/')
+    );
+    return Promise.all(valid.map(async ({ key, audio }) => ({ key, blob: await (await fetch(audio)).blob() })));
   }
 
   return { load, save, remove, url, supported, capture, exportBackup, importBackup, MAX_SECONDS };

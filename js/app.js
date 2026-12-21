@@ -230,7 +230,7 @@
         if (!count) return show(t('backupEmpty'));
         const link = el('a', {
           href: URL.createObjectURL(blob),
-          download: `first-words-recordings-${new Date().toISOString().slice(0, 10)}.json`,
+          download: `first-words-recordings-${new Date().toISOString().slice(0, 10)}.zip`,
         });
         document.body.append(link);
         link.click();
@@ -242,7 +242,7 @@
       }
     });
 
-    const input = el('input', { type: 'file', accept: '.json,application/json', hidden: true });
+    const input = el('input', { type: 'file', accept: '.zip,.json,application/zip,application/json', hidden: true });
     input.addEventListener('change', async () => {
       const file = input.files[0];
       if (!file) return;
