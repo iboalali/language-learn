@@ -7,6 +7,7 @@
     { id: 'dark', icon: '🌙', label: 'themeDark' },
   ];
   const LONG_PRESS_MS = 1500;
+  const CARD_GAP = 32;
   const enabledLangs = Object.keys(LANGUAGES).filter((code) => LANGUAGES[code].enabled);
   const savedLang = localStorage.getItem(LANG_KEY);
   let lang = enabledLangs.includes(savedLang) ? savedLang : enabledLangs[0];
@@ -387,6 +388,7 @@
     let drag = null;
     let justDragged = false;
     let lastWheel = 0;
+    let running = [];
 
     const stage = el('div', { className: 'stage' });
     const dots = el('div', { className: 'dots' }, items.map(() => el('span')));
@@ -425,8 +427,10 @@
       [...dots.children].forEach((dot, i) => dot.classList.toggle('active', i === index));
     }
 
+    // Both cards move with the same timing, one card height plus CARD_GAP apart, so they never overlap.
     function show(step, fromOffset = 0) {
       if (items.length < 2) return snapBack(fromOffset);
+      settle();
       const old = card;
       index = (index + step + items.length) % items.length;
       onMove(index);
@@ -438,19 +442,26 @@
         swipeHintShown = true;
       }
 
-      const motion = reducedMotion() ? 0 : 1;
-      const out = step > 0 ? '-110%' : '110%';
-      const inFrom = step > 0 ? '110%' : '-110%';
-      old.animate(
-        [{ transform: `translateY(${fromOffset}px)` }, { transform: `translateY(${out})`, opacity: 0 }],
-        { duration: 260 * motion, easing: 'ease-in', fill: 'forwards' }
-      ).onfinish = () => old.remove();
-      card.animate([{ transform: `translateY(${inFrom})` }, { transform: 'none' }], {
-        duration: 340 * motion,
-        easing: 'cubic-bezier(.2,.8,.2,1)',
-      });
+      const away = step > 0 ? -1 : 1;
+      const pitch = (sign) => `calc(${sign * 100}% + ${sign * CARD_GAP}px)`;
+      const timing = { duration: reducedMotion() ? 0 : 320, easing: 'cubic-bezier(.2,.8,.2,1)' };
+      const leave = old.animate(
+        [{ transform: `translateY(${fromOffset}px)` }, { transform: `translateY(${pitch(away)})` }],
+        { ...timing, fill: 'forwards' }
+      );
+      leave.onfinish = () => old.remove();
+      const enter = card.animate(
+        [{ transform: `translateY(calc(${pitch(-away)} + ${fromOffset}px))` }, { transform: 'none' }],
+        timing
+      );
+      running = [leave, enter];
 
       if (!parentMode) speakCard(card, items[index]);
+    }
+
+    function settle() {
+      running.forEach((animation) => animation.finish());
+      running = [];
     }
 
     function snapBack(fromOffset) {
@@ -465,6 +476,7 @@
 
     stage.addEventListener('pointerdown', (e) => {
       if (e.button > 0) return;
+      settle();
       drag = { y: e.clientY, x: e.clientX, t: performance.now(), dy: 0, moved: false };
     });
 
