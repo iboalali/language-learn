@@ -1,12 +1,13 @@
 // Serves the app from the cache so it opens offline, and refreshes the cache from the network in the background.
-// Bump VERSION when files are added or removed, so old caches are cleared. Card pictures are added from js/data.js.
-const VERSION = 'v4';
+// Bump VERSION when files are added or removed, so old caches are cleared. Card pictures and voice clips are added from js/data.js.
+const VERSION = 'v5';
 const CACHE = `first-words-${VERSION}`;
 const FILES = [
   './',
   'index.html',
   'manifest.webmanifest',
   'css/style.css',
+  'js/voices.js',
   'js/data.js',
   'js/zip.js',
   'js/recordings.js',
@@ -19,10 +20,10 @@ const FILES = [
   'icons/icon-maskable-512.png',
 ];
 
-// The card pictures follow the word list, so they are read from it rather than listed here.
-importScripts('js/data.js');
-const PICTURES = [MIX, ...CATEGORIES, ...CATEGORIES.flatMap((c) => c.items)].map((entry) => entry.img);
-FILES.push(...new Set(PICTURES));
+// The pictures and clips follow the word list, so they are read from it rather than listed here.
+importScripts('js/voices.js', 'js/data.js');
+const ENTRIES = [MIX, ...CATEGORIES, ...CATEGORIES.flatMap((c) => c.items)];
+FILES.push(...new Set(ENTRIES.flatMap((entry) => [entry.img, ...Object.values(entry.audio)])));
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -50,7 +51,9 @@ self.addEventListener('fetch', (event) => {
     caches.open(CACHE).then(async (cache) => {
       const key = request.mode === 'navigate' ? './' : request;
       const cached = await cache.match(key, { ignoreSearch: true });
-      const fresh = fetch(request)
+      const range = request.headers.get('range');
+      // The cache only accepts complete files, so a range request fetches the whole file.
+      const fresh = fetch(range ? request.url : request)
         .then((response) => {
           if (response.ok) cache.put(key, response.clone());
           return response;
@@ -58,9 +61,28 @@ self.addEventListener('fetch', (event) => {
         .catch(() => cached);
       if (cached) {
         event.waitUntil(fresh);
-        return cached;
+        return range ? partial(cached, range) : cached;
       }
-      return fresh;
+      return range ? partial(await fresh, range) : fresh;
     })
   );
 });
+
+// Safari plays audio only from answers to its range requests that have status 206.
+async function partial(response, range) {
+  const match = /^bytes=(\d+)-(\d*)$/.exec(range);
+  if (!match || response?.status !== 200) return response;
+  const body = await response.blob();
+  const start = Number(match[1]);
+  const end = Math.min(match[2] ? Number(match[2]) : Infinity, body.size - 1);
+  if (start > end) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${body.size}` } });
+  return new Response(body.slice(start, end + 1), {
+    status: 206,
+    headers: {
+      'Content-Type': response.headers.get('Content-Type') || 'audio/mpeg',
+      'Content-Length': String(end - start + 1),
+      'Content-Range': `bytes ${start}-${end}/${body.size}`,
+      'Accept-Ranges': 'bytes',
+    },
+  });
+}

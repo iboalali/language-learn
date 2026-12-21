@@ -65,7 +65,7 @@
     document.querySelectorAll('.speaking').forEach((el) => el.classList.remove('speaking'));
   }
 
-  // Plays the parent's recording if there is one, then a bundled file, then the device voice.
+  // Plays the parent's recording if there is one, else the bundled clip, else the device voice.
   function say(entry, onEnd = () => {}) {
     stopSpeaking();
 
@@ -74,11 +74,20 @@
       const audio = new Audio(file);
       currentAudio = audio;
       audio.onended = onEnd;
-      audio.onerror = onEnd;
-      audio.play().catch(onEnd);
+      // A clip that cannot be loaded or played falls back to the device voice, unless something else took over.
+      const fail = () => {
+        if (currentAudio !== audio) return;
+        currentAudio = null;
+        speak(entry, onEnd);
+      };
+      audio.onerror = fail;
+      audio.play().catch(fail);
       return;
     }
+    speak(entry, onEnd);
+  }
 
+  function speak(entry, onEnd) {
     if (!speech) {
       onEnd();
       return;
@@ -95,11 +104,16 @@
   }
 
   function updateNotice() {
-    let message = '';
-    if (!speech) {
+    let message;
+    const needsVoice = CATEGORIES.some((c) => [c, ...c.items].some((entry) => !entry.audio?.[lang]));
+    if (!needsVoice) {
+      message = '';
+    } else if (!speech) {
       message = t('noSpeech');
     } else if (voicesChecked && !voiceFor(lang)) {
       message = t('noVoice');
+    } else {
+      message = '';
     }
     notice.textContent = message;
     notice.hidden = parentMode || !message || dismissedNotices.has(message);

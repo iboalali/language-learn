@@ -155,8 +155,7 @@ function emojiImage(emoji) {
 }
 
 // item(id, emoji, arabic, german, english, extra)
-// `extra` can hold `img` (a picture path that replaces the emoji) and
-// `audio` ({ ar: 'audio/ar/apple.mp3' }), a recording played instead of the device voice.
+// `extra` can hold `img`, a picture path that replaces the emoji.
 function item(id, emoji, ar, de, en, extra = {}) {
   return { id, emoji, img: emojiImage(emoji), name: { ar, de, en }, ...extra };
 }
@@ -328,3 +327,14 @@ const CATEGORIES = [
 ];
 
 for (const entry of [MIX, ...CATEGORIES]) entry.img = emojiImage(entry.emoji);
+
+// `audio` holds the clips listed in js/voices.js: { ar: 'audio/ar/apple.mp3' }.
+function addAudio(entry, clip) {
+  const languages = Object.keys(VOICES).filter((language) => VOICES[language].includes(clip));
+  entry.audio = Object.fromEntries(languages.map((language) => [language, `audio/${language}/${clip}.mp3`]));
+}
+addAudio(MIX, 'category-mix');
+for (const category of CATEGORIES) {
+  addAudio(category, `category-${category.id}`);
+  for (const entry of category.items) addAudio(entry, entry.id);
+}

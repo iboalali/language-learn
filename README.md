@@ -17,7 +17,7 @@ All words live in `js/data.js`:
 - `LANGUAGES` lists the languages. Set `enabled: true` on a language to show the language switch.
 - `CATEGORIES` holds the categories and their items. Each item has an emoji and a name per language.
 - Each item's picture is the SVG for its emoji in `images/emoji/`, chosen by `emojiImage()`. A new emoji needs its file from Noto Emoji's [`2D/svg`](https://github.com/googlefonts/noto-emoji/tree/main/2D/svg) folder; the file name is `emoji_u` plus the emoji's code points in hex, without `fe0f`. Passing `{ img: 'path/to/picture.svg' }` as the item's last argument shows another picture instead.
-- An item can also take `audio` (`{ ar: 'audio/ar/apple.mp3' }`), a recording played instead of the device voice.
+- `js/voices.js` lists the words that have a voice clip in `audio/<language>/<id>.mp3` (`category-<id>.mp3` for a category name). A word that is not listed uses the device voice.
 
 ## Credits
 
@@ -35,10 +35,12 @@ The round button next to the language switch picks the theme: 🌓 follows the s
 
 Open Settings (⚙️ on the home screen) and tap "Turn on recording mode", or long-press the title (about 1.5 seconds). Tap a picture to record its word, or, inside a category, the title to record the category name. Swiping moves to the next card without speaking. Badges show what is recorded. Tap Done, or long-press the title again, to leave.
 
-Recordings stay on the device, in the browser's IndexedDB, one per language and item. Silence at the start and end is trimmed. A card plays its recording first, then a bundled `audio` file, then the device voice. Recording needs the microphone, so the page must be served over `https://` or from `localhost`.
+Recordings stay on the device, in the browser's IndexedDB, one per language and item. Silence at the start and end is trimmed. A card plays its recording first, then the bundled voice clip, then the device voice. Recording needs the microphone, so the page must be served over `https://` or from `localhost`.
 
 Recordings live only in the browser they were made in. To keep them safe or move them to another device, open Settings (the ⚙️ button on the home screen). "Save backup" downloads every recording, in all languages, as one `first-words-recordings-<date>.zip` file with a playable audio file per word, such as `ar/apple.wav` or `ar/category-fruits.wav`. "Restore backup" reads such a file (or a JSON backup) and adds its recordings, replacing recordings of the same word in the same language; other recordings stay.
 
 ## Voice
 
-Without a recording, the app uses the browser's text-to-speech (Web Speech API). That needs a voice for the chosen language on the device. Android with Google text-to-speech and iOS/macOS have Arabic, German and English. Desktop Linux usually has none, and the app shows a warning then.
+Most words have a voice clip in `audio/`, generated with [Chatterbox Multilingual v3](https://huggingface.co/ResembleAI/chatterbox) by Resemble AI (MIT license) and its built-in voice. Whisper transcribed every clip, and only clips it heard as the right word are included.
+
+Words without a clip use the browser's text-to-speech (Web Speech API). That needs a voice for the chosen language on the device. Android with Google text-to-speech and iOS/macOS have Arabic, German and English. Desktop Linux usually has none, and the app shows a warning then.
