@@ -1,6 +1,6 @@
 # My First Words
 
-A picture-word app for toddlers. Tap a picture and a voice says its name, in Arabic or German. The switch on the home screen picks the language, and the choice is remembered.
+A picture-word app for toddlers. Tap a picture and a voice says its name, in Arabic, German or English. The switch on the home screen picks the language, and the choice is remembered.
 
 Plain HTML, CSS and JavaScript with no build step. Open `index.html` in a browser, or serve the folder with any static server (`python3 -m http.server`).
 
@@ -28,4 +28,4 @@ Recordings stay on the device, in the browser's IndexedDB, one per language and 
 
 ## Voice
 
-Without a recording, the app uses the browser's text-to-speech (Web Speech API). That needs an Arabic or German voice on the device. Android with Google text-to-speech and iOS/macOS have both. Desktop Linux usually has none, and the app shows a warning then.
+Without a recording, the app uses the browser's text-to-speech (Web Speech API). That needs a voice for the chosen language on the device. Android with Google text-to-speech and iOS/macOS have Arabic, German and English. Desktop Linux usually has none, and the app shows a warning then.
