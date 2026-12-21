@@ -2,9 +2,9 @@
   const LANG_KEY = 'language';
   const THEME_KEY = 'theme';
   const THEMES = [
-    { id: 'auto', icon: '🌓', label: 'Theme: follow the system' },
-    { id: 'light', icon: '☀️', label: 'Theme: light' },
-    { id: 'dark', icon: '🌙', label: 'Theme: dark' },
+    { id: 'auto', icon: '🌓', label: 'themeAuto' },
+    { id: 'light', icon: '☀️', label: 'themeLight' },
+    { id: 'dark', icon: '🌙', label: 'themeDark' },
   ];
   const LONG_PRESS_MS = 1500;
   const enabledLangs = Object.keys(LANGUAGES).filter((code) => LANGUAGES[code].enabled);
@@ -44,6 +44,11 @@
       voices.find((v) => norm(v).startsWith(prefix)) ||
       null
     );
+  }
+
+  function t(key, ...args) {
+    const text = UI[lang][key];
+    return typeof text === 'function' ? text(...args) : text;
   }
 
   function recKey(entry) {
@@ -91,9 +96,9 @@
   function updateNotice() {
     let message = '';
     if (!speech) {
-      message = 'This browser cannot speak. Try Chrome, Edge or Safari.';
+      message = t('noSpeech');
     } else if (voicesChecked && !voiceFor(lang)) {
-      message = `No ${LANGUAGES[lang].englishName} voice found on this device. Add one in the system text-to-speech settings. Tap to hide.`;
+      message = t('noVoice');
     }
     notice.textContent = message;
     notice.hidden = parentMode || !message || dismissedNotices.has(message);
@@ -155,7 +160,7 @@
 
   function themeButton() {
     const theme = currentTheme();
-    const button = el('button', { className: 'theme-btn', textContent: theme.icon, ariaLabel: theme.label, title: theme.label });
+    const button = el('button', { className: 'theme-btn', textContent: theme.icon, ariaLabel: t(theme.label), title: t(theme.label) });
     button.addEventListener('click', () => {
       const next = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
       if (next.id === 'auto') localStorage.removeItem(THEME_KEY);
@@ -189,12 +194,10 @@
 
   function parentBar(message) {
     if (!parentMode) return null;
-    const done = el('button', { className: 'parent-done', textContent: 'Done' });
+    const done = el('button', { className: 'parent-done', textContent: t('done') });
     done.addEventListener('click', toggleParentMode);
-    const text = Recordings.supported()
-      ? message
-      : 'This browser cannot record audio. Recording needs a recent browser and an https:// or localhost address.';
-    return el('div', { className: 'parent-bar', dir: 'ltr' }, [el('span', { textContent: text }), done]);
+    const text = Recordings.supported() ? message : t('cannotRecord');
+    return el('div', { className: 'parent-bar' }, [el('span', { textContent: text }), done]);
   }
 
   function recordBadge(entry) {
@@ -210,15 +213,15 @@
 
     const status = el('p', { className: 'rec-status' });
     const recordBtn = el('button', { className: 'rec-btn rec-record' });
-    const playBtn = el('button', { className: 'rec-btn', textContent: '▶ Play' });
-    const deleteBtn = el('button', { className: 'rec-btn', textContent: 'Delete' });
-    const closeBtn = el('button', { className: 'rec-btn rec-close', textContent: 'Close' });
+    const playBtn = el('button', { className: 'rec-btn', textContent: t('play') });
+    const deleteBtn = el('button', { className: 'rec-btn', textContent: t('delete') });
+    const closeBtn = el('button', { className: 'rec-btn rec-close', textContent: t('close') });
 
     const heading = el('div', { className: 'rec-heading' }, [
       picture(entry),
-      el('div', { className: 'rec-word', textContent: entry.name[lang], lang, dir: LANGUAGES[lang].dir }),
+      el('div', { className: 'rec-word', textContent: entry.name[lang] }),
     ]);
-    const dialog = el('dialog', { className: 'recorder', dir: 'ltr' }, [
+    const dialog = el('dialog', { className: 'recorder' }, [
       heading,
       status,
       el('div', { className: 'rec-actions' }, [recordBtn, playBtn, deleteBtn, closeBtn]),
@@ -227,9 +230,8 @@
 
     function refresh(message) {
       const has = Boolean(Recordings.url(key));
-      status.textContent =
-        message || (has ? 'Recorded. Tap Play to listen, or record again.' : 'No recording yet.');
-      recordBtn.textContent = session ? '■ Stop' : has ? '● Record again' : '● Record';
+      status.textContent = message || t(has ? 'recorded' : 'noRecording');
+      recordBtn.textContent = t(session ? 'stop' : has ? 'recordAgain' : 'record');
       recordBtn.classList.toggle('recording', Boolean(session));
       playBtn.disabled = !has || Boolean(session);
       deleteBtn.disabled = !has || Boolean(session);
@@ -238,14 +240,14 @@
     async function finish() {
       const current = session;
       session = null;
-      refresh('Saving…');
+      refresh(t('saving'));
       try {
         await Recordings.save(key, await current.stop());
         onChange();
         refresh();
         say(entry);
       } catch (err) {
-        refresh('Saving failed: ' + (err.message || err.name));
+        refresh(t('saveFailed') + (err.message || err.name));
       }
     }
 
@@ -258,20 +260,20 @@
       try {
         session = await Recordings.capture();
       } catch (err) {
-        refresh('The microphone is not available: ' + (err.message || err.name));
+        refresh(t('micUnavailable') + (err.message || err.name));
         return;
       }
       const started = session;
       started.done.then(() => {
         if (session === started) finish();
       });
-      refresh(`Recording… Say the word, then tap Stop (at most ${Recordings.MAX_SECONDS} seconds).`);
+      refresh(t('recording', Recordings.MAX_SECONDS));
     });
 
     playBtn.addEventListener('click', () => say(entry));
 
     deleteBtn.addEventListener('click', async () => {
-      if (!confirm('Delete this recording?')) return;
+      if (!confirm(t('confirmDelete'))) return;
       await Recordings.remove(key);
       onChange();
       refresh();
@@ -343,11 +345,11 @@
     );
     grid.append(mixTile);
 
-    mount(header, parentBar('Recording mode. Open a category, then tap a picture to record its word.'), grid);
+    mount(header, parentBar(t('parentHome')), grid);
   }
 
   function renderCategory(cat) {
-    const back = el('button', { className: 'home-btn', textContent: '🏠', ariaLabel: 'Home' });
+    const back = el('button', { className: 'home-btn', textContent: '🏠', ariaLabel: t('home') });
     back.addEventListener('click', () => {
       if (history.length > 1 && history.state?.fromHome) history.back();
       else location.hash = '';
@@ -370,7 +372,7 @@
 
     mount(
       header,
-      parentBar('Recording mode. Tap the picture to record its word and swipe to the next one, or tap the title to record the category name.'),
+      parentBar(t('parentDeck')),
       deck
     );
     app.classList.add('deck-view');

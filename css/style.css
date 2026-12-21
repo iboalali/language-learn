@@ -284,7 +284,6 @@ button {
   color: var(--inverse-ink);
   font-size: 0.95rem;
   text-align: center;
-  direction: ltr;
 }
 
 .notice[hidden] {
@@ -374,7 +373,8 @@ button {
   justify-content: space-between;
   gap: 12px;
   margin: 0 max(18px, calc((100% - 1064px) / 2)) 4px;
-  padding: 10px 10px 10px 16px;
+  padding-block: 10px;
+  padding-inline: 16px 10px;
   border-radius: 18px;
   background: var(--inverse-bg);
   color: var(--inverse-ink);
