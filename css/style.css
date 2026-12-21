@@ -204,8 +204,22 @@ button {
 }
 
 .tile {
+  min-height: 0;
+  container-type: inline-size;
   border: none;
   background: color-mix(in srgb, var(--c) var(--tile-mix), var(--bg));
+}
+
+.tile .pic {
+  flex: 1 1 0;
+  min-height: 0;
+  height: auto;
+  font-size: min(48cqi, 5.6rem);
+}
+
+.tile .label {
+  font-size: clamp(1.1rem, 12cqi, 1.6rem);
+  text-wrap: balance;
 }
 
 .mix-tile {
