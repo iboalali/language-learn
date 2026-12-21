@@ -9,7 +9,7 @@
 - [x] Show one big card at a time inside a category, filling the screen, instead of the grid.
   - Swipe up goes to the next card, swipe down to the previous one.
 - [x] Add a frog to the animals (🐸, ضِفْدَع, der Frosch).
-- [ ] Add a randomizer: a list of random cards drawn from all categories.
+- [x] Add a randomizer: a list of random cards drawn from all categories.
 - [ ] Add German language support and a language switcher.
   - The German words are already in `js/data.js`, and the switch already exists in `js/app.js`. Setting `enabled: true` on `de` in `LANGUAGES` turns both on.
   - Still to do: check the German words and their articles, and test the German voice on a phone.

@@ -16,6 +16,8 @@ All words live in `js/data.js`:
 
 The home screen shows the categories. A category shows one big card at a time: tap it to hear the word, swipe up for the next card and down for the previous one. The list wraps around at both ends. On a computer, the arrow keys and the mouse wheel do the same. Each new card says its word as it appears.
 
+The 🎲 tile (مُنَوَّعات) opens 20 random cards from all categories, each in its category's color. It reshuffles every time it is opened. `MIX` in `js/data.js` sets its name, color and size.
+
 ## Recording your own voice
 
 Long-press the title (about 1.5 seconds) to open recording mode. Tap a picture to record its word, or, inside a category, the title to record the category name. Swiping moves to the next card without speaking. Badges show what is recorded. Tap Done, or long-press the title again, to leave.

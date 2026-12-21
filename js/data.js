@@ -25,6 +25,15 @@ function item(id, emoji, ar, de, extra = {}) {
   return { id, emoji, name: { ar, de }, ...extra };
 }
 
+// The randomizer's tile: a shuffled mix of cards from every category.
+const MIX = {
+  id: 'mix',
+  emoji: '🎲',
+  color: '#D7C4F5',
+  size: 20,
+  name: { ar: 'مُنَوَّعات', de: 'Gemischt' },
+};
+
 const CATEGORIES = [
   {
     id: 'fruits',

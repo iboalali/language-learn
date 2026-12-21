@@ -136,6 +136,10 @@ button {
   background: var(--c);
 }
 
+.mix-tile {
+  background: linear-gradient(135deg, #ffb4a2, #ffd166, #b5e48c, #9bf6ff, #a0c4ff, #ffc6ff);
+}
+
 .card {
   border: 6px solid var(--c);
   background: #fff;

@@ -18,6 +18,8 @@
   let viewCleanup = null;
   let swipeHintShown = false;
   const lastIndex = new Map();
+  const colorOf = new Map(CATEGORIES.flatMap((c) => c.items.map((entry) => [entry, c.color])));
+  let mixItems = null;
   const dismissedNotices = new Set();
 
   function loadVoices(final = false) {
@@ -269,6 +271,18 @@
 
     const header = el('header', { className: 'topbar' }, [title, languageSwitch()]);
 
+    const mixTile = el('button', { className: 'tile mix-tile' }, [
+      picture(MIX),
+      el('span', { className: 'label', textContent: MIX.name[lang] }),
+    ]);
+    mixTile.style.setProperty('--c', MIX.color);
+    mixTile.addEventListener('click', () => {
+      mixItems = null;
+      lastIndex.delete(MIX.id);
+      speakOnOpen = !parentMode;
+      location.hash = '#/' + MIX.id;
+    });
+
     const grid = el(
       'div',
       { className: 'grid' },
@@ -292,6 +306,7 @@
         return tile;
       })
     );
+    grid.append(mixTile);
 
     mount(header, parentBar('Recording mode. Open a category, then tap a picture to record its word.'), grid);
   }
@@ -324,7 +339,6 @@
       deck
     );
     app.classList.add('deck-view');
-    document.body.style.setProperty('--page', cat.color);
 
     if (speakOnOpen) say(cat);
   }
@@ -345,16 +359,18 @@
     stage.style.setProperty('--c', color);
 
     function makeCard(entry) {
+      const cardColor = colorOf.get(entry) || color;
+      document.body.style.setProperty('--page', cardColor);
       const node = el('button', { className: 'card big-card' }, [
         picture(entry),
         el('span', { className: 'label', textContent: entry.name[lang] }),
         recordBadge(entry),
       ]);
-      node.style.setProperty('--c', color);
+      node.style.setProperty('--c', cardColor);
       node.addEventListener('click', () => {
         if (justDragged) return;
         if (parentMode) {
-          openRecorder(entry, color, () => node.querySelector('.badge')?.replaceWith(recordBadge(entry)));
+          openRecorder(entry, cardColor, () => node.querySelector('.badge')?.replaceWith(recordBadge(entry)));
           return;
         }
         speakCard(node, entry);
@@ -471,6 +487,15 @@
     return stage;
   }
 
+  function shuffle(list) {
+    const copy = [...list];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
   function reducedMotion() {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
@@ -489,7 +514,11 @@
     viewCleanup = null;
 
     const id = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
-    const cat = CATEGORIES.find((c) => c.id === id);
+    let cat = CATEGORIES.find((c) => c.id === id);
+    if (id === MIX.id) {
+      mixItems ||= shuffle(CATEGORIES.flatMap((c) => c.items)).slice(0, MIX.size);
+      cat = Object.assign(MIX, { items: mixItems });
+    }
     if (cat) {
       if (speakOnOpen) history.replaceState({ fromHome: true }, '');
       renderCategory(cat);
