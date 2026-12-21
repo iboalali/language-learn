@@ -14,7 +14,7 @@ const LANGUAGES = {
     title: 'Meine ersten Wörter',
     dir: 'ltr',
     speechLang: 'de-DE',
-    enabled: false,
+    enabled: true,
   },
 };
 
@@ -176,7 +176,7 @@ const CATEGORIES = [
     id: 'food',
     emoji: '🍞',
     color: '#FDFFB6',
-    name: { ar: 'طَعام', de: 'Essen' },
+    name: { ar: 'طَعام', de: 'Essen und Trinken' },
     items: [
       item('bread', '🍞', 'خُبْز', 'das Brot'),
       item('milk', '🥛', 'حَليب', 'die Milch'),
