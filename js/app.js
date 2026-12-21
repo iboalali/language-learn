@@ -135,10 +135,15 @@
       cancel();
       timer = setTimeout(() => {
         node.longPressed = true;
+        vibrate(30);
         fn();
       }, LONG_PRESS_MS);
     });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach((type) => node.addEventListener(type, cancel));
+  }
+
+  function vibrate(ms) {
+    navigator.vibrate?.(ms);
   }
 
   function toggleParentMode() {
@@ -689,6 +694,26 @@
     dismissedNotices.add(notice.textContent);
     notice.hidden = true;
   });
+  // Capture runs before the button's own handler, which may remove the button.
+  document.addEventListener(
+    'click',
+    (e) => {
+      if (e.target.closest?.('button')) vibrate(12);
+    },
+    true
+  );
+  // Browsers apply :active late or not at all for touches, so the pressed look is a class.
+  let pressed = null;
+  const release = () => {
+    pressed?.classList.remove('pressed');
+    pressed = null;
+  };
+  document.addEventListener('pointerdown', (e) => {
+    release();
+    pressed = e.target.closest?.('button');
+    pressed?.classList.add('pressed');
+  });
+  ['pointerup', 'pointercancel'].forEach((type) => document.addEventListener(type, release));
   document.addEventListener('contextmenu', (e) => e.preventDefault());
   document.addEventListener('keydown', (e) => keyHandler?.(e));
   window.addEventListener('hashchange', render);

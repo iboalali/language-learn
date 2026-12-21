@@ -138,7 +138,7 @@ button {
   font-size: 2.1rem;
 }
 
-.home-btn:active {
+.home-btn:is(:active, .pressed) {
   transform: translateY(4px);
   box-shadow: 0 2px 0 var(--shadow-color);
 }
@@ -155,7 +155,7 @@ button {
   font-size: 1.4rem;
 }
 
-.theme-btn:active {
+.theme-btn:is(:active, .pressed) {
   transform: translateY(4px);
   box-shadow: 0 2px 0 var(--shadow-color);
 }
@@ -243,8 +243,8 @@ button {
   background: var(--surface);
 }
 
-.tile:active,
-.card:active {
+.tile:is(:active, .pressed),
+.card:is(:active, .pressed) {
   transform: translateY(4px);
   box-shadow: 0 2px 0 var(--shadow-color);
 }
@@ -547,6 +547,37 @@ button {
   min-height: 1.4em;
   margin: 12px 0 4px;
   font-weight: 700;
+}
+
+:is(.rec-btn, .lang-btn, .parent-done, .title-btn, .theme-btn, .home-btn) {
+  transition: transform 0.25s, box-shadow 0.25s, filter 0.25s, background-color 0.25s;
+}
+
+/* Presses show at once and fade out slowly, so a quick tap is still visible. */
+:is(.rec-btn, .lang-btn, .parent-done, .title-btn, .theme-btn, .home-btn):is(:active, .pressed):not(:disabled) {
+  transition-duration: 0s;
+}
+
+:is(.rec-btn, .lang-btn, .parent-done, .title-btn):is(:active, .pressed):not(:disabled) {
+  transform: scale(0.95);
+}
+
+:is(.rec-btn, .lang-btn:not(.active)):is(:active, .pressed):not(:disabled) {
+  background-color: color-mix(in srgb, var(--ink) 18%, var(--soft));
+}
+
+.rec-btn.rec-btn:is(.rec-record, .rec-danger):is(:active, .pressed):not(:disabled) {
+  background-color: #b4282d;
+}
+
+@media (hover: hover) {
+  :is(.rec-btn, .lang-btn, .parent-done, .theme-btn, .home-btn):hover:not(:disabled) {
+    filter: brightness(0.94);
+  }
+
+  :root[data-theme="dark"] :is(.rec-btn, .lang-btn, .theme-btn, .home-btn):hover:not(:disabled) {
+    filter: brightness(1.15);
+  }
 }
 
 @keyframes pulse {
