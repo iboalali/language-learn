@@ -49,6 +49,12 @@ const UI = {
     saveFailed: 'فشل الحفظ: ',
     micUnavailable: 'الميكروفون غير متاح: ',
     confirmDelete: 'حذف هذا التسجيل؟',
+    backupSave: '⬇ حفظ نسخة احتياطية',
+    backupRestore: '⬆ استعادة نسخة احتياطية',
+    backupEmpty: 'لا توجد تسجيلات لحفظها.',
+    backupSaved: (n) => `تم حفظ النسخة الاحتياطية. عدد التسجيلات: ${n}.`,
+    backupRestored: (n) => `تمت الاستعادة. عدد التسجيلات: ${n}.`,
+    backupInvalid: 'هذا الملف ليس نسخة احتياطية من هذا التطبيق.',
   },
   de: {
     home: 'Startseite',
@@ -74,6 +80,12 @@ const UI = {
     saveFailed: 'Speichern fehlgeschlagen: ',
     micUnavailable: 'Das Mikrofon ist nicht verfügbar: ',
     confirmDelete: 'Diese Aufnahme löschen?',
+    backupSave: '⬇ Sicherung speichern',
+    backupRestore: '⬆ Sicherung laden',
+    backupEmpty: 'Es gibt noch keine Aufnahmen zum Sichern.',
+    backupSaved: (n) => (n === 1 ? '1 Aufnahme gesichert.' : `${n} Aufnahmen gesichert.`),
+    backupRestored: (n) => (n === 1 ? '1 Aufnahme wiederhergestellt.' : `${n} Aufnahmen wiederhergestellt.`),
+    backupInvalid: 'Diese Datei ist keine Sicherung dieser App.',
   },
   en: {
     home: 'Home',
@@ -99,6 +111,12 @@ const UI = {
     saveFailed: 'Saving failed: ',
     micUnavailable: 'The microphone is not available: ',
     confirmDelete: 'Delete this recording?',
+    backupSave: '⬇ Save backup',
+    backupRestore: '⬆ Restore backup',
+    backupEmpty: 'There are no recordings to back up yet.',
+    backupSaved: (n) => (n === 1 ? 'Saved 1 recording.' : `Saved ${n} recordings.`),
+    backupRestored: (n) => (n === 1 ? 'Restored 1 recording.' : `Restored ${n} recordings.`),
+    backupInvalid: 'This file is not a backup from this app.',
   },
 };
 

@@ -153,5 +153,43 @@ const Recordings = (() => {
     return new Blob([buffer], { type: 'audio/wav' });
   }
 
-  return { load, save, remove, url, supported, capture, MAX_SECONDS };
+  // A backup is one JSON file: { app, version, exported, recordings: [{ key, audio }] }, audio as a data: URL.
+  async function exportBackup() {
+    const [keys, blobs] = await Promise.all([
+      request('readonly', (s) => s.getAllKeys()),
+      request('readonly', (s) => s.getAll()),
+    ]);
+    const recordings = await Promise.all(keys.map(async (key, i) => ({ key, audio: await toDataUrl(blobs[i]) })));
+    const backup = { app: DB_NAME, version: 1, exported: new Date().toISOString(), recordings };
+    return { count: keys.length, blob: new Blob([JSON.stringify(backup)], { type: 'application/json' }) };
+  }
+
+  // Adds the backup's recordings, replacing recordings of the same word and language. Returns how many it restored.
+  async function importBackup(file) {
+    let backup;
+    try {
+      backup = JSON.parse(await file.text());
+    } catch {
+      throw new Error('not a backup');
+    }
+    if (backup?.app !== DB_NAME || !Array.isArray(backup.recordings)) throw new Error('not a backup');
+    let count = 0;
+    for (const { key, audio } of backup.recordings) {
+      if (typeof key !== 'string' || typeof audio !== 'string' || !audio.startsWith('data:audio/')) continue;
+      await save(key, await (await fetch(audio)).blob());
+      count++;
+    }
+    return count;
+  }
+
+  function toDataUrl(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  return { load, save, remove, url, supported, capture, exportBackup, importBackup, MAX_SECONDS };
 })();

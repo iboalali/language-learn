@@ -22,6 +22,7 @@
   let currentAudio = null;
   let speakOnOpen = false;
   let parentMode = false;
+  let parentStatus = '';
   let keyHandler = null;
   let viewCleanup = null;
   let swipeHintShown = false;
@@ -143,6 +144,7 @@
 
   function toggleParentMode() {
     parentMode = !parentMode;
+    parentStatus = '';
     stopSpeaking();
     render();
   }
@@ -193,12 +195,58 @@
     );
   }
 
-  function parentBar(message) {
+  function parentBar(message, actions = null) {
     if (!parentMode) return null;
     const done = el('button', { className: 'parent-done', textContent: t('done') });
     done.addEventListener('click', toggleParentMode);
     const text = Recordings.supported() ? message : t('cannotRecord');
-    return el('div', { className: 'parent-bar' }, [el('span', { textContent: text }), done]);
+    return el('div', { className: 'parent-bar' }, [
+      el('span', { className: 'parent-text', textContent: text }),
+      done,
+      actions,
+      parentStatus ? el('p', { className: 'parent-status', textContent: parentStatus, role: 'status' }) : null,
+    ]);
+  }
+
+  function showParentStatus(text) {
+    parentStatus = text;
+    render();
+  }
+
+  function backupActions() {
+    const saveBtn = el('button', { className: 'parent-action', textContent: t('backupSave') });
+    saveBtn.addEventListener('click', async () => {
+      try {
+        const { count, blob } = await Recordings.exportBackup();
+        if (!count) return showParentStatus(t('backupEmpty'));
+        const link = el('a', {
+          href: URL.createObjectURL(blob),
+          download: `first-words-recordings-${new Date().toISOString().slice(0, 10)}.json`,
+        });
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+        showParentStatus(t('backupSaved', count));
+      } catch (err) {
+        showParentStatus(t('saveFailed') + (err.message || err.name));
+      }
+    });
+
+    const input = el('input', { type: 'file', accept: '.json,application/json', hidden: true });
+    input.addEventListener('change', async () => {
+      const file = input.files[0];
+      if (!file) return;
+      try {
+        showParentStatus(t('backupRestored', await Recordings.importBackup(file)));
+      } catch {
+        showParentStatus(t('backupInvalid'));
+      }
+    });
+    const restoreBtn = el('button', { className: 'parent-action', textContent: t('backupRestore') });
+    restoreBtn.addEventListener('click', () => input.click());
+
+    return el('div', { className: 'parent-actions' }, [saveBtn, restoreBtn, input]);
   }
 
   function recordBadge(entry) {
@@ -346,7 +394,7 @@
     );
     grid.append(mixTile);
 
-    mount(header, parentBar(t('parentHome')), grid);
+    mount(header, parentBar(t('parentHome'), Recordings.supported() ? backupActions() : null), grid);
   }
 
   function renderCategory(cat) {
