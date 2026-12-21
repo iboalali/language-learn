@@ -12,9 +12,13 @@ All words live in `js/data.js`:
 - `CATEGORIES` holds the categories and their items. Each item has an emoji and a name per language.
 - An item can take `img` (a picture file shown instead of the emoji) and `audio` (`{ ar: 'audio/ar/apple.mp3' }`, a recording played instead of the device voice).
 
+## Using it
+
+The home screen shows the categories. A category shows one big card at a time: tap it to hear the word, swipe up for the next card and down for the previous one. The list wraps around at both ends. On a computer, the arrow keys and the mouse wheel do the same. Each new card says its word as it appears.
+
 ## Recording your own voice
 
-Long-press the title (about 1.5 seconds) to open recording mode. Tap a picture to record its word, or, inside a category, the title to record the category name. Badges show what is recorded. Tap Done, or long-press the title again, to leave.
+Long-press the title (about 1.5 seconds) to open recording mode. Tap a picture to record its word, or, inside a category, the title to record the category name. Swiping moves to the next card without speaking. Badges show what is recorded. Tap Done, or long-press the title again, to leave.
 
 Recordings stay on the device, in the browser's IndexedDB, one per language and item. Silence at the start and end is trimmed. A card plays its recording first, then a bundled `audio` file, then the device voice. Recording needs the microphone, so the page must be served over `https://` or from `localhost`.
 

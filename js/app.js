@@ -14,6 +14,10 @@
   let currentAudio = null;
   let speakOnOpen = false;
   let parentMode = false;
+  let keyHandler = null;
+  let viewCleanup = null;
+  let swipeHintShown = false;
+  const lastIndex = new Map();
   const dismissedNotices = new Set();
 
   function loadVoices(final = false) {
@@ -255,6 +259,10 @@
     dialog.showModal();
   }
 
+  function mount(...nodes) {
+    app.replaceChildren(...nodes.filter(Boolean));
+  }
+
   function renderHome() {
     const title = el('h1', { className: 'title', textContent: LANGUAGES[lang].title });
     onLongPress(title, toggleParentMode);
@@ -285,11 +293,7 @@
       })
     );
 
-    app.replaceChildren(
-      header,
-      parentBar('Recording mode. Open a category, then tap a picture to record its word.'),
-      grid
-    );
+    mount(header, parentBar('Recording mode. Open a category, then tap a picture to record its word.'), grid);
   }
 
   function renderCategory(cat) {
@@ -312,38 +316,163 @@
     onLongPress(titleBtn, toggleParentMode);
 
     const header = el('header', { className: 'topbar' }, [back, titleBtn]);
+    const deck = cardDeck(cat.items, cat.color, lastIndex.get(cat.id) || 0, (i) => lastIndex.set(cat.id, i));
 
-    const grid = el(
-      'div',
-      { className: 'grid' },
-      cat.items.map((entry) => {
-        const card = el('button', { className: 'card' }, [
-          picture(entry),
-          el('span', { className: 'label', textContent: entry.name[lang] }),
-          recordBadge(entry),
-        ]);
-        card.style.setProperty('--c', cat.color);
-        card.addEventListener('click', () => {
-          if (parentMode) {
-            openRecorder(entry, cat.color, () => card.querySelector('.badge')?.replaceWith(recordBadge(entry)));
-            return;
-          }
-          pop(card);
-          say(entry, () => card.classList.remove('speaking'));
-          card.classList.add('speaking');
-        });
-        return card;
-      })
-    );
-
-    app.replaceChildren(
+    mount(
       header,
-      parentBar('Recording mode. Tap a picture to record its word, or the title to record the category name.'),
-      grid
+      parentBar('Recording mode. Tap the picture to record its word and swipe to the next one, or tap the title to record the category name.'),
+      deck
     );
+    app.classList.add('deck-view');
     document.body.style.setProperty('--page', cat.color);
 
     if (speakOnOpen) say(cat);
+  }
+
+  // One big card at a time. Swipe up (or arrow down, or scroll) for the next card, down for the previous one.
+  function cardDeck(items, color, startIndex, onMove) {
+    let index = Math.min(startIndex, items.length - 1);
+    let card = null;
+    let drag = null;
+    let justDragged = false;
+    let lastWheel = 0;
+
+    const stage = el('div', { className: 'stage' });
+    const dots = el('div', { className: 'dots' }, items.map(() => el('span')));
+    const hint = swipeHintShown ? null : el('div', { className: 'swipe-hint', textContent: '⌃' });
+    stage.append(dots);
+    if (hint) stage.append(hint);
+    stage.style.setProperty('--c', color);
+
+    function makeCard(entry) {
+      const node = el('button', { className: 'card big-card' }, [
+        picture(entry),
+        el('span', { className: 'label', textContent: entry.name[lang] }),
+        recordBadge(entry),
+      ]);
+      node.style.setProperty('--c', color);
+      node.addEventListener('click', () => {
+        if (justDragged) return;
+        if (parentMode) {
+          openRecorder(entry, color, () => node.querySelector('.badge')?.replaceWith(recordBadge(entry)));
+          return;
+        }
+        speakCard(node, entry);
+      });
+      return node;
+    }
+
+    function speakCard(node, entry) {
+      pop(node);
+      say(entry, () => node.classList.remove('speaking'));
+      node.classList.add('speaking');
+    }
+
+    function updateDots() {
+      [...dots.children].forEach((dot, i) => dot.classList.toggle('active', i === index));
+    }
+
+    function show(step, fromOffset = 0) {
+      if (items.length < 2) return snapBack(fromOffset);
+      const old = card;
+      index = (index + step + items.length) % items.length;
+      onMove(index);
+      card = makeCard(items[index]);
+      stage.prepend(card);
+      updateDots();
+      if (hint) {
+        hint.remove();
+        swipeHintShown = true;
+      }
+
+      const motion = reducedMotion() ? 0 : 1;
+      const out = step > 0 ? '-110%' : '110%';
+      const inFrom = step > 0 ? '110%' : '-110%';
+      old.animate(
+        [{ transform: `translateY(${fromOffset}px)` }, { transform: `translateY(${out})`, opacity: 0 }],
+        { duration: 260 * motion, easing: 'ease-in', fill: 'forwards' }
+      ).onfinish = () => old.remove();
+      card.animate([{ transform: `translateY(${inFrom})` }, { transform: 'none' }], {
+        duration: 340 * motion,
+        easing: 'cubic-bezier(.2,.8,.2,1)',
+      });
+
+      if (!parentMode) speakCard(card, items[index]);
+    }
+
+    function snapBack(fromOffset) {
+      card.style.transform = '';
+      if (fromOffset) {
+        card.animate([{ transform: `translateY(${fromOffset}px)` }, { transform: 'none' }], {
+          duration: 200,
+          easing: 'ease-out',
+        });
+      }
+    }
+
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.button > 0) return;
+      drag = { y: e.clientY, x: e.clientX, t: performance.now(), dy: 0, moved: false };
+    });
+
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
+    viewCleanup = () => {
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
+    };
+
+    function onPointerMove(e) {
+      if (!drag) return;
+      drag.dy = e.clientY - drag.y;
+      if (Math.abs(drag.dy) > 10) drag.moved = true;
+      if (drag.moved) card.style.transform = `translateY(${drag.dy * 0.7}px)`;
+    }
+
+    function onPointerUp() {
+      if (!drag) return;
+      const { dy, moved, t } = drag;
+      drag = null;
+      if (!moved) return;
+      justDragged = true;
+      setTimeout(() => (justDragged = false), 0);
+      const fast = Math.abs(dy) / (performance.now() - t) > 0.5;
+      const offset = dy * 0.7;
+      card.style.transform = '';
+      if (Math.abs(dy) > 80 || (fast && Math.abs(dy) > 30)) show(dy < 0 ? 1 : -1, offset);
+      else snapBack(offset);
+    }
+
+    stage.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        const now = performance.now();
+        if (Math.abs(e.deltaY) < 20 || now - lastWheel < 450) return;
+        lastWheel = now;
+        show(e.deltaY > 0 ? 1 : -1);
+      },
+      { passive: false }
+    );
+
+    keyHandler = (e) => {
+      if (document.querySelector('dialog[open]')) return;
+      if (['ArrowDown', 'PageDown'].includes(e.key)) show(1);
+      else if (['ArrowUp', 'PageUp'].includes(e.key)) show(-1);
+      else return;
+      e.preventDefault();
+    };
+
+    card = makeCard(items[index]);
+    stage.prepend(card);
+    updateDots();
+    return stage;
+  }
+
+  function reducedMotion() {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
   function render() {
@@ -354,6 +483,10 @@
     document.title = LANGUAGES[lang].title;
     document.body.style.removeProperty('--page');
     document.body.classList.toggle('parent-mode', parentMode);
+    app.classList.remove('deck-view');
+    keyHandler = null;
+    viewCleanup?.();
+    viewCleanup = null;
 
     const id = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
     const cat = CATEGORIES.find((c) => c.id === id);
@@ -380,6 +513,7 @@
     notice.hidden = true;
   });
   document.addEventListener('contextmenu', (e) => e.preventDefault());
+  document.addEventListener('keydown', (e) => keyHandler?.(e));
   window.addEventListener('hashchange', render);
   Recordings.load()
     .catch(() => {})

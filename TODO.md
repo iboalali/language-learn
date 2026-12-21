@@ -6,7 +6,7 @@
   - On press, play the saved recording. Fall back to a bundled `audio` file, then to the device voice.
   - Recording, re-recording and deleting happen in a parent mode that a toddler can't open by accident, for example by long-pressing a corner.
   - Show which cards already have a recording, so it's clear what is left to record.
-- [ ] Show one big card at a time inside a category, filling the screen, instead of the grid.
+- [x] Show one big card at a time inside a category, filling the screen, instead of the grid.
   - Swipe up goes to the next card, swipe down to the previous one.
 - [ ] Add a frog to the animals (🐸, ضِفْدَع, der Frosch).
 - [ ] Add a randomizer: a list of random cards drawn from all categories.

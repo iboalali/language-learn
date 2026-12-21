@@ -205,6 +205,83 @@ button {
   display: none;
 }
 
+#app.deck-view {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.big-card {
+  position: absolute;
+  inset: 0;
+  width: min(calc(100% - 64px), 560px);
+  height: min(calc(100% - 48px), 680px);
+  margin: auto;
+  aspect-ratio: auto;
+  border-width: 8px;
+  border-radius: 40px;
+}
+
+.big-card .pic {
+  height: auto;
+  font-size: clamp(7rem, 36vmin, 15rem);
+}
+
+.big-card .label {
+  margin-top: 16px;
+  font-size: clamp(2rem, 7vmin, 3.4rem);
+}
+
+.dots {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  transform: translateY(-50%);
+}
+
+.dots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+  transition: transform 0.2s, background 0.2s;
+}
+
+.dots span.active {
+  background: var(--ink);
+  transform: scale(1.4);
+}
+
+.swipe-hint {
+  position: absolute;
+  bottom: max(2px, env(safe-area-inset-bottom));
+  left: 50%;
+  font-size: 2.4rem;
+  font-weight: 800;
+  line-height: 1;
+  opacity: 0.45;
+  pointer-events: none;
+  transform: translate(-50%, 0);
+  animation: bob 1.4s ease-in-out infinite;
+}
+
+@keyframes bob {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, -10px); }
+}
+
 .parent-bar {
   display: flex;
   align-items: center;
@@ -332,7 +409,8 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card.pop .pic {
+  .card.pop .pic,
+  .swipe-hint {
     animation: none;
   }
 }
