@@ -428,6 +428,7 @@
     }
 
     // Both cards move with the same timing, one card height plus CARD_GAP apart, so they never overlap.
+    // The leaving card fades out and the arriving card fades in.
     function show(step, fromOffset = 0) {
       if (items.length < 2) return snapBack(fromOffset);
       settle();
@@ -446,12 +447,18 @@
       const pitch = (sign) => `calc(${sign * 100}% + ${sign * CARD_GAP}px)`;
       const timing = { duration: reducedMotion() ? 0 : 320, easing: 'cubic-bezier(.2,.8,.2,1)' };
       const leave = old.animate(
-        [{ transform: `translateY(${fromOffset}px)` }, { transform: `translateY(${pitch(away)})` }],
+        [
+          { transform: `translateY(${fromOffset}px)`, opacity: 1 },
+          { transform: `translateY(${pitch(away)})`, opacity: 0 },
+        ],
         { ...timing, fill: 'forwards' }
       );
       leave.onfinish = () => old.remove();
       const enter = card.animate(
-        [{ transform: `translateY(calc(${pitch(-away)} + ${fromOffset}px))` }, { transform: 'none' }],
+        [
+          { transform: `translateY(calc(${pitch(-away)} + ${fromOffset}px))`, opacity: 0 },
+          { transform: 'none', opacity: 1 },
+        ],
         timing
       );
       running = [leave, enter];
