@@ -1,6 +1,6 @@
 // Serves the app from the cache so it opens offline, and refreshes the cache from the network in the background.
-// Bump VERSION when files are added or removed, so old caches are cleared.
-const VERSION = 'v2';
+// Bump VERSION when files are added or removed, so old caches are cleared. Card pictures are added from js/data.js.
+const VERSION = 'v3';
 const CACHE = `first-words-${VERSION}`;
 const FILES = [
   './',
@@ -17,6 +17,11 @@ const FILES = [
   'icons/icon-maskable-192.png',
   'icons/icon-maskable-512.png',
 ];
+
+// The card pictures follow the word list, so they are read from it rather than listed here.
+importScripts('js/data.js');
+const PICTURES = [MIX, ...CATEGORIES, ...CATEGORIES.flatMap((c) => c.items)].map((entry) => entry.img);
+FILES.push(...new Set(PICTURES));
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

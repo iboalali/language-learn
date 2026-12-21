@@ -102,11 +102,21 @@ const UI = {
   },
 };
 
+// Pictures are Noto Emoji SVGs, so they stay sharp at any size. The emoji character picks the file.
+function emojiImage(emoji) {
+  const code = [...emoji]
+    .map((c) => c.codePointAt(0))
+    .filter((c) => c !== 0xfe0f)
+    .map((c) => c.toString(16))
+    .join('_');
+  return `images/emoji/emoji_u${code}.svg`;
+}
+
 // item(id, emoji, arabic, german, english, extra)
 // `extra` can hold `img` (a picture path that replaces the emoji) and
 // `audio` ({ ar: 'audio/ar/apple.mp3' }), a recording played instead of the device voice.
 function item(id, emoji, ar, de, en, extra = {}) {
-  return { id, emoji, name: { ar, de, en }, ...extra };
+  return { id, emoji, img: emojiImage(emoji), name: { ar, de, en }, ...extra };
 }
 
 // The randomizer's tile: a shuffled mix of cards from every category.
@@ -274,3 +284,5 @@ const CATEGORIES = [
     ],
   },
 ];
+
+for (const entry of [MIX, ...CATEGORIES]) entry.img = emojiImage(entry.emoji);

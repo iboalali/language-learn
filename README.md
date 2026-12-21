@@ -8,7 +8,7 @@ Plain HTML, CSS and JavaScript with no build step. Open `index.html` in a browse
 
 The app is a progressive web app (PWA). On a phone or tablet, use the browser's "Add to Home screen" or "Install app" menu item to get it as an app with its own icon and no browser bars. After the first visit it also opens without a network connection.
 
-`sw.js` is the service worker. It serves every file from its cache and refreshes the cache in the background, so a change shows up on the visit after the one that downloaded it. Add new files to its `FILES` list, and bump `VERSION` when files are added or removed. The icons in `icons/` were rendered from the app's own style: the 🐱 card on the mix tile's gradient.
+`sw.js` is the service worker. It serves every file from its cache and refreshes the cache in the background, so a change shows up on the visit after the one that downloaded it. Add new files to its `FILES` list, and bump `VERSION` when files are added or removed. The icons in `icons/` were rendered from the app's own style: the 🐱 picture on a card over the mix tile's gradient.
 
 ## Content
 
@@ -16,7 +16,12 @@ All words live in `js/data.js`:
 
 - `LANGUAGES` lists the languages. Set `enabled: true` on a language to show the language switch.
 - `CATEGORIES` holds the categories and their items. Each item has an emoji and a name per language.
-- An item can take `img` (a picture file shown instead of the emoji) and `audio` (`{ ar: 'audio/ar/apple.mp3' }`, a recording played instead of the device voice).
+- Each item's picture is the SVG for its emoji in `images/emoji/`, chosen by `emojiImage()`. A new emoji needs its file from Noto Emoji's [`2D/svg`](https://github.com/googlefonts/noto-emoji/tree/main/2D/svg) folder; the file name is `emoji_u` plus the emoji's code points in hex, without `fe0f`. Passing `{ img: 'path/to/picture.svg' }` as the item's last argument shows another picture instead.
+- An item can also take `audio` (`{ ar: 'audio/ar/apple.mp3' }`), a recording played instead of the device voice.
+
+## Credits
+
+The pictures are [Noto Emoji](https://github.com/googlefonts/noto-emoji) SVGs by Google, under the Apache License 2.0 (`images/emoji/LICENSE`). Emoji fonts store their pictures as small bitmaps, so the SVGs keep the cards sharp at any size.
 
 ## Using it
 
