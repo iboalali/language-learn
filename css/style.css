@@ -316,6 +316,7 @@ button {
 }
 
 .stage {
+  container-type: size;
   position: relative;
   flex: 1;
   min-height: 0;
@@ -482,19 +483,33 @@ button {
   }
 }
 
+/* The box around the dots is wide enough for a finger. The dots move closer together when the stage is low. */
 .dots {
+  --pitch: min(15px, (100cqh - 24px) / var(--n));
   position: absolute;
   top: 50%;
-  inset-inline-end: 10px;
+  inset-inline-end: 0;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  align-items: flex-end;
+  width: 36px;
+  padding-block: 12px;
+  padding-inline-end: 10px;
+  border-start-start-radius: 18px;
+  border-end-start-radius: 18px;
+  cursor: pointer;
   transform: translateY(-50%);
+  transition: background-color 0.2s;
+}
+
+.dots.scrubbing {
+  background-color: color-mix(in srgb, var(--ink) 12%, transparent);
 }
 
 .dots span {
-  width: 8px;
-  height: 8px;
+  width: calc(var(--pitch) * 0.54);
+  height: calc(var(--pitch) * 0.54);
+  margin-block: calc(var(--pitch) * 0.23);
   border-radius: 50%;
   background: color-mix(in srgb, var(--ink) 22%, transparent);
   transition: transform 0.2s, background 0.2s;
@@ -503,6 +518,10 @@ button {
 .dots span.active {
   background: var(--ink);
   transform: scale(1.4);
+}
+
+.dots.scrubbing span.active {
+  transform: scale(2);
 }
 
 .swipe-hint {

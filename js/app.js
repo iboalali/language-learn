@@ -488,6 +488,7 @@
     let card = null;
     let mirror = null;
     let drag = null;
+    let scrub = null;
     let justDragged = false;
     let lastWheel = 0;
     let running = [];
@@ -495,6 +496,7 @@
     const stage = el('div', { className: 'stage' });
     const dots = el('div', { className: 'dots' }, items.map(() => el('span')));
     const hint = swipeHintShown ? null : el('div', { className: 'swipe-hint', textContent: '⌃' });
+    dots.style.setProperty('--n', items.length);
     stage.append(dots);
     if (hint) stage.append(hint);
     stage.style.setProperty('--c', color);
@@ -547,14 +549,12 @@
       [...dots.children].forEach((dot, i) => dot.classList.toggle('active', i === index));
     }
 
-    // Both cards move with the same timing, one card height plus CARD_GAP apart, so they never overlap.
-    // The leaving card fades out and the arriving card fades in.
-    function show(step, fromOffset = 0) {
-      if (items.length < 2) return snapBack(fromOffset);
+    // Puts another card on the stage and returns the one it replaces, which stays until the caller removes it.
+    function replaceCard(newIndex) {
       settle();
       mirrorOff();
       const old = card;
-      index = (index + step + items.length) % items.length;
+      index = newIndex;
       onMove(index);
       card = makeCard(items[index]);
       stage.prepend(card);
@@ -563,6 +563,14 @@
         hint.remove();
         swipeHintShown = true;
       }
+      return old;
+    }
+
+    // Both cards move with the same timing, one card height plus CARD_GAP apart, so they never overlap.
+    // The leaving card fades out and the arriving card fades in.
+    function show(step, fromOffset = 0) {
+      if (items.length < 2) return snapBack(fromOffset);
+      const old = replaceCard((index + step + items.length) % items.length);
 
       const away = step > 0 ? -1 : 1;
       const pitch = (sign) => `calc(${sign * 100}% + ${sign * CARD_GAP}px)`;
@@ -584,6 +592,43 @@
       );
       running = [leave, enter];
 
+      if (!parentMode) speakCard(card, items[index]);
+      preloadNearby();
+    }
+
+    // Sliding a finger along the dots flips through the cards. Only the card it stops on is spoken.
+    function startScrub(y) {
+      scrub = { from: index, timer: null };
+      dots.classList.add('scrubbing');
+      items.forEach((entry) => {
+        if (entry.img) new Image().src = entry.img;
+      });
+      scrubTo(y);
+    }
+
+    function scrubTo(y) {
+      const middle = (dot) => {
+        const { top, height } = dot.getBoundingClientRect();
+        return top + height / 2;
+      };
+      const first = middle(dots.firstChild);
+      const last = middle(dots.lastChild);
+      const position = last > first ? (y - first) / (last - first) : 0;
+      const target = Math.round(Math.min(1, Math.max(0, position)) * (items.length - 1));
+      if (target === index) return;
+      stopSpeaking();
+      replaceCard(target).remove();
+      vibrate(5);
+      clearTimeout(scrub.timer);
+      scrub.timer = setTimeout(preloadNearby, 80);
+    }
+
+    function endScrub() {
+      const { from, timer } = scrub;
+      scrub = null;
+      clearTimeout(timer);
+      dots.classList.remove('scrubbing');
+      if (index === from) return;
       if (!parentMode) speakCard(card, items[index]);
       preloadNearby();
     }
@@ -613,7 +658,11 @@
     );
 
     stage.addEventListener('pointerdown', (e) => {
-      if (e.button > 0) return;
+      if (e.button > 0 || scrub) return;
+      if (dots.contains(e.target)) {
+        if (!drag) startScrub(e.clientY);
+        return;
+      }
       settle();
       drag = { y: e.clientY, x: e.clientX, t: performance.now(), dy: 0, moved: false };
     });
@@ -630,10 +679,12 @@
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerUp);
       document.removeEventListener('visibilitychange', onHide);
+      clearTimeout(scrub?.timer);
       mirrorOff();
     };
 
     function onPointerMove(e) {
+      if (scrub) return scrubTo(e.clientY);
       if (!drag) return;
       drag.dy = e.clientY - drag.y;
       if (Math.abs(drag.dy) > 10) drag.moved = true;
@@ -641,6 +692,7 @@
     }
 
     function onPointerUp() {
+      if (scrub) return endScrub();
       if (!drag) return;
       const { dy, moved, t } = drag;
       drag = null;

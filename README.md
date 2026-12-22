@@ -26,7 +26,7 @@ The pictures are [Noto Emoji](https://github.com/googlefonts/noto-emoji) SVGs by
 
 ## Using it
 
-The home screen shows the categories. A category shows one big card at a time: tap it to hear the word, swipe up for the next card and down for the previous one. The list wraps around at both ends. On a computer, the arrow keys and the mouse wheel do the same. Each new card says its word as it appears.
+The home screen shows the categories. A category shows one big card at a time: tap it to hear the word, swipe up for the next card and down for the previous one. The list wraps around at both ends. On a computer, the arrow keys and the mouse wheel do the same. Slide along the dots at the side to flip through the cards quickly, or tap a dot to jump to its card. Each new card says its word as it appears.
 
 The 🎲 tile (مُنَوَّعات) opens 20 random cards from all categories, each in its category's color. It reshuffles every time it is opened. `MIX` in `js/data.js` sets its name, color and size.
 
