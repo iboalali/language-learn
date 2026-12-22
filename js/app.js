@@ -175,13 +175,13 @@
     updateStatusBar();
   }
 
-  // Gives the phone's status bar the color of the toolbar. The mix is computed here because not every browser accepts color-mix() in the meta tag.
+  // Gives the phone's status bar the color of the page. The mix is computed here because not every browser accepts color-mix() in the meta tag.
   function updateStatusBar() {
     const style = getComputedStyle(document.body);
     const channels = (name) => style.getPropertyValue(name).trim().match(/[\da-f]{2}/gi).map((hex) => parseInt(hex, 16));
     const base = channels('--bg');
     const tint = style.getPropertyValue('--page') ? channels('--page') : base;
-    const share = parseFloat(style.getPropertyValue('--bar-tint')) / 100;
+    const share = parseFloat(style.getPropertyValue('--page-tint')) / 100;
     const mixed = base.map((value, i) => Math.round(value + (tint[i] - value) * share));
     document.querySelector('meta[name="theme-color"]').content = `rgb(${mixed.join(', ')})`;
   }

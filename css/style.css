@@ -9,7 +9,7 @@
   --inverse-ink: #fff;
   --shadow-color: rgba(61, 58, 75, 0.14);
   --tile-mix: 100%;
-  --bar-tint: 4.4%;
+  --page-tint: 22%;
   color-scheme: light;
   --radius: 28px;
   --shadow: 0 6px 0 var(--shadow-color);
@@ -59,7 +59,7 @@ body {
 
 body {
   min-height: 100vh;
-  background: color-mix(in srgb, var(--page, var(--bg)) 22%, var(--bg));
+  background: color-mix(in srgb, var(--page, var(--bg)) var(--page-tint), var(--bg));
   color: var(--ink);
   font-family: system-ui, "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif;
   user-select: none;
@@ -88,9 +88,9 @@ button {
   backdrop-filter: blur(10px);
 }
 
-/* One solid color, so that the phone's status bar can match it. */
+/* The toolbar shows the page's own color, which the phone's status bar also gets. */
 .deck-view .topbar {
-  background: color-mix(in srgb, var(--page, var(--bg)) var(--bar-tint), var(--bg));
+  background: none;
   backdrop-filter: none;
 }
 
