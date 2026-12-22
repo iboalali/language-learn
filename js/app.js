@@ -217,6 +217,20 @@
     return button;
   }
 
+  // Closes the dialog on a press that starts and ends outside it, unless canDismiss says no.
+  function dismissOutside(dialog, canDismiss = () => true) {
+    const isOutside = (e) => {
+      const box = dialog.getBoundingClientRect();
+      return e.target === dialog && (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom);
+    };
+    let startedOutside = false;
+    dialog.addEventListener('pointerdown', (e) => (startedOutside = isOutside(e)));
+    dialog.addEventListener('click', (e) => {
+      if (startedOutside && isOutside(e) && canDismiss()) dialog.close();
+      startedOutside = false;
+    });
+  }
+
   function openSettings() {
     stopSpeaking();
     const status = el('p', { className: 'settings-status', role: 'status' });
@@ -274,6 +288,7 @@
       closeBtn,
     ]);
     closeBtn.addEventListener('click', () => dialog.close());
+    dismissOutside(dialog);
     dialog.addEventListener('close', () => {
       dialog.remove();
       render();
@@ -380,6 +395,8 @@
     });
 
     closeBtn.addEventListener('click', () => dialog.close());
+    // Closing discards a recording in progress, so a stray touch must not do it.
+    dismissOutside(dialog, () => !session);
     dialog.addEventListener('close', () => {
       if (session) {
         const discarded = session;
