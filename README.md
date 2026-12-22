@@ -41,6 +41,6 @@ Recordings live only in the browser they were made in. To keep them safe or move
 
 ## Voice
 
-Most words have a voice clip in `audio/`, generated with [Chatterbox Multilingual v3](https://huggingface.co/ResembleAI/chatterbox) by Resemble AI (MIT license) and its built-in voice. Whisper transcribed every clip, and only clips it heard as the right word are included.
+Every word has a voice clip in `audio/`, generated with [Chatterbox Multilingual v3](https://huggingface.co/ResembleAI/chatterbox) by Resemble AI (MIT license) and its built-in voice. Whisper transcribed every take, and the closest match per word is included.
 
-Words without a clip use the browser's text-to-speech (Web Speech API). That needs a voice for the chosen language on the device. Android with Google text-to-speech and iOS/macOS have Arabic, German and English. Desktop Linux usually has none, and the app shows a warning then.
+A word without a clip, or one whose clip cannot be loaded, uses the browser's text-to-speech (Web Speech API). That needs a voice for the chosen language on the device. Android with Google text-to-speech and iOS/macOS have Arabic, German and English. Desktop Linux usually has none, and the app shows a warning then.
