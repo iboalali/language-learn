@@ -14,3 +14,7 @@
 - [ ] Test the German voice on a phone.
 - [x] Add a dark theme and a theme switcher (light, dark, follow the system).
 - [ ] Add more words from the emoji set. Agree on the list of words first, then add them with their pictures and voice clips. Emoji that come in skin tones use the middle one (🏽).
+- [ ] Show the front camera inside the mirror on the mirror card (🪞), so the child sees their own face in it.
+  - Off by default. A switch in Settings turns it on.
+  - The camera runs only while the mirror card is on screen. The picture stays on the device and is never saved.
+  - Without a camera or the permission, the card shows the normal mirror picture.
