@@ -20,3 +20,7 @@
   - The camera runs only while the mirror card is on screen. The picture stays on the device and is never saved.
   - Without a camera or the permission, the card shows the normal mirror picture.
 - [ ] Make the cat bigger in the app icon. In the maskable icons it must stay inside the safe zone (the middle 80%), because Android cuts off the edges.
+- [ ] Add Arabic with a Jordanian accent.
+  - Decide first: only the accent of the voice, or also the everyday Jordanian words (بَنْدورة instead of طَماطِم).
+  - Decide first: next to the standard Arabic as its own choice, or in place of it.
+  - The voice needs a sample of a Jordanian speaker to copy, or recordings of the words.
