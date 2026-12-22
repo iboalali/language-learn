@@ -19,7 +19,7 @@
   - The mirror comes alive with an effect when it turns on: a shimmer sweeps across the glass and the camera picture fades in behind it. Turning it off plays the effect backward. With reduced motion set on the device, it only fades.
   - The camera runs only while the mirror card is on screen. The picture stays on the device and is never saved.
   - Without a camera or the permission, the card shows the normal mirror picture.
-- [ ] Make the cat bigger in the app icon. In the maskable icons it must stay inside the safe zone (the middle 80%), because Android cuts off the edges.
+- [x] Make the cat bigger in the app icon. In the maskable icons it must stay inside the safe zone (the middle 80%), because Android cuts off the edges.
 - [ ] Add Jordanian Arabic, with its accent and its everyday words (بَنْدورة instead of طَماطِم).
   - It is a modifier of Arabic, next to the standard one: the language switch keeps one Arabic button, and a small فُصْحى / أُرْدُنّي switch appears while Arabic is chosen. The choice is remembered.
   - Only words that differ need a Jordanian text. All others keep the standard text.
