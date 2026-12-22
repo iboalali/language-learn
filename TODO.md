@@ -13,3 +13,4 @@
 - [x] Add German language support and a language switcher.
 - [ ] Test the German voice on a phone.
 - [x] Add a dark theme and a theme switcher (light, dark, follow the system).
+- [ ] Add more words from the emoji set. Agree on the list of words first, then add them with their pictures and voice clips.
