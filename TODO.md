@@ -1,6 +1,7 @@
 # TODO
 
 - [ ] Test the German voice on a phone.
+- [ ] Add animal sounds: the cat card also plays a meow, the dog card a bark, and so on.
 - [ ] Add Jordanian Arabic, with its accent and its everyday words (بَنْدورة instead of طَماطِم).
   - It is a modifier of Arabic, next to the standard one: the language switch keeps one Arabic button, and a small فُصْحى / أُرْدُنّي switch appears while Arabic is chosen. The choice is remembered.
   - Only words that differ need a Jordanian text. All others keep the standard text.
