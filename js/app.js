@@ -165,8 +165,25 @@
     const { id } = currentTheme();
     if (id === 'auto') delete document.documentElement.dataset.theme;
     else document.documentElement.dataset.theme = id;
-    const dark = id === 'dark' || (id === 'auto' && darkQuery.matches);
-    document.querySelector('meta[name="theme-color"]').content = dark ? '#1c1a24' : '#fff8ee';
+    updateStatusBar();
+  }
+
+  // Sets the card color that tints the page, or removes the tint.
+  function setPageColor(color) {
+    if (color) document.body.style.setProperty('--page', color);
+    else document.body.style.removeProperty('--page');
+    updateStatusBar();
+  }
+
+  // Gives the phone's status bar the color of the toolbar. The mix is computed here because not every browser accepts color-mix() in the meta tag.
+  function updateStatusBar() {
+    const style = getComputedStyle(document.body);
+    const channels = (name) => style.getPropertyValue(name).trim().match(/[\da-f]{2}/gi).map((hex) => parseInt(hex, 16));
+    const base = channels('--bg');
+    const tint = style.getPropertyValue('--page') ? channels('--page') : base;
+    const share = parseFloat(style.getPropertyValue('--bar-tint')) / 100;
+    const mixed = base.map((value, i) => Math.round(value + (tint[i] - value) * share));
+    document.querySelector('meta[name="theme-color"]').content = `rgb(${mixed.join(', ')})`;
   }
 
   function themeButton() {
@@ -525,7 +542,7 @@
 
     function makeCard(entry) {
       const cardColor = colorOf.get(entry) || color;
-      document.body.style.setProperty('--page', cardColor);
+      setPageColor(cardColor);
       const pic = picture(entry);
       const node = el('button', { className: 'card big-card' }, [
         pic,
@@ -774,7 +791,7 @@
     document.documentElement.lang = lang;
     document.documentElement.dir = dir;
     document.title = LANGUAGES[lang].title;
-    document.body.style.removeProperty('--page');
+    setPageColor(null);
     document.body.classList.toggle('parent-mode', parentMode);
     app.classList.remove('deck-view');
     keyHandler = null;

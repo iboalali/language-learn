@@ -9,6 +9,7 @@
   --inverse-ink: #fff;
   --shadow-color: rgba(61, 58, 75, 0.14);
   --tile-mix: 100%;
+  --bar-tint: 4.4%;
   color-scheme: light;
   --radius: 28px;
   --shadow: 0 6px 0 var(--shadow-color);
@@ -85,6 +86,12 @@ button {
   padding: max(12px, env(safe-area-inset-top)) 18px 12px;
   background: color-mix(in srgb, var(--bg) 80%, transparent);
   backdrop-filter: blur(10px);
+}
+
+/* One solid color, so that the phone's status bar can match it. */
+.deck-view .topbar {
+  background: color-mix(in srgb, var(--page, var(--bg)) var(--bar-tint), var(--bg));
+  backdrop-filter: none;
 }
 
 .title {
