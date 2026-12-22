@@ -134,8 +134,23 @@ button {
   border-radius: 50%;
   background: var(--surface);
   box-shadow: var(--shadow);
-  font-family: var(--emoji);
-  font-size: 2.1rem;
+  display: grid;
+  place-items: center;
+}
+
+.home-btn svg {
+  width: 36px;
+  height: 36px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Back points to the right in a language written from right to left. */
+[dir="rtl"] .home-btn svg {
+  transform: scaleX(-1);
 }
 
 .home-btn:is(:active, .pressed) {

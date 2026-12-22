@@ -467,7 +467,12 @@
   }
 
   function renderCategory(cat) {
-    const back = el('button', { className: 'home-btn', textContent: '🏠', ariaLabel: t('home') });
+    const back = el('button', {
+      className: 'home-btn',
+      innerHTML: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>',
+      ariaLabel: t('home'),
+      title: t('home'),
+    });
     back.addEventListener('click', () => {
       if (history.length > 1 && history.state?.fromHome) history.back();
       else location.hash = '';
