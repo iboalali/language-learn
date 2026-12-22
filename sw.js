@@ -1,6 +1,6 @@
 // Serves the app from the cache so it opens offline, and refreshes the cache from the network in the background.
 // Bump VERSION when files are added or removed, so old caches are cleared. Card pictures and voice clips are added from js/data.js.
-const VERSION = 'v9';
+const VERSION = 'v10';
 const CACHE = `first-words-${VERSION}`;
 const FILES = [
   './',
@@ -12,6 +12,7 @@ const FILES = [
   'js/zip.js',
   'js/recordings.js',
   'js/player.js',
+  'js/mirror.js',
   'js/app.js',
   'icons/favicon.png',
   'icons/apple-touch-icon.png',

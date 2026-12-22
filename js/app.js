@@ -486,6 +486,7 @@
   function cardDeck(items, color, startIndex, onMove) {
     let index = Math.min(startIndex, items.length - 1);
     let card = null;
+    let mirror = null;
     let drag = null;
     let justDragged = false;
     let lastWheel = 0;
@@ -501,24 +502,37 @@
     function makeCard(entry) {
       const cardColor = colorOf.get(entry) || color;
       document.body.style.setProperty('--page', cardColor);
+      const pic = picture(entry);
       const node = el('button', { className: 'card big-card' }, [
-        picture(entry),
+        pic,
         el('span', { className: 'label', textContent: entry.name[lang] }),
         recordBadge(entry),
       ]);
       node.style.setProperty('--c', cardColor);
       node.addEventListener('click', () => {
-        if (justDragged) return;
         if (parentMode) {
           openRecorder(entry, cardColor, () => node.querySelector('.badge')?.replaceWith(recordBadge(entry)));
           return;
         }
-        speakCard(node, entry);
+        speakCard(slot, entry);
       });
-      return node;
+      const slot = el('div', { className: 'card-slot' }, node);
+      if (entry.id === 'mirror' && Mirror.supported()) {
+        mirror = Mirror.create({ camera: t('mirrorCamera'), unavailable: t('cameraUnavailable') });
+        pic.append(mirror.glass);
+        slot.append(mirror.controls);
+        slot.classList.add('mirror-slot');
+      }
+      return slot;
     }
 
-    function speakCard(node, entry) {
+    function mirrorOff() {
+      mirror?.off();
+      mirror = null;
+    }
+
+    function speakCard(slot, entry) {
+      const node = slot.querySelector('.card');
       pop(node);
       say(entry, () => node.classList.remove('speaking'));
       node.classList.add('speaking');
@@ -538,6 +552,7 @@
     function show(step, fromOffset = 0) {
       if (items.length < 2) return snapBack(fromOffset);
       settle();
+      mirrorOff();
       const old = card;
       index = (index + step + items.length) % items.length;
       onMove(index);
@@ -588,6 +603,15 @@
       }
     }
 
+    // The click at the end of a swipe is not a press.
+    stage.addEventListener(
+      'click',
+      (e) => {
+        if (justDragged) e.stopPropagation();
+      },
+      true
+    );
+
     stage.addEventListener('pointerdown', (e) => {
       if (e.button > 0) return;
       settle();
@@ -597,10 +621,16 @@
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
     window.addEventListener('pointercancel', onPointerUp);
+    const onHide = () => {
+      if (document.hidden) mirror?.off();
+    };
+    document.addEventListener('visibilitychange', onHide);
     viewCleanup = () => {
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerUp);
+      document.removeEventListener('visibilitychange', onHide);
+      mirrorOff();
     };
 
     function onPointerMove(e) {

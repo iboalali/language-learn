@@ -323,12 +323,17 @@ button {
   touch-action: none;
 }
 
-.big-card {
+.card-slot {
   position: absolute;
   inset: 0;
   width: min(calc(100% - 64px), 560px);
   height: min(calc(100% - 48px), 680px);
   margin: auto;
+}
+
+.big-card {
+  width: 100%;
+  height: 100%;
   aspect-ratio: auto;
   border-width: 8px;
   border-radius: 40px;
@@ -342,6 +347,139 @@ button {
 .big-card .label {
   margin-top: 16px;
   font-size: clamp(2rem, 7vmin, 3.4rem);
+}
+
+/* The mirror is larger than other pictures, so that a face in it is easy to see. */
+.mirror-slot {
+  container-type: size;
+}
+
+.mirror-slot .big-card {
+  padding-bottom: 88px;
+}
+
+.mirror-slot .pic {
+  position: relative;
+  flex: none;
+  width: min(100cqw - 40px, 100cqh - 210px);
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.mirror-slot .pic img {
+  width: 100%;
+  height: 100%;
+}
+
+.mirror-slot .label {
+  margin-top: 8px;
+}
+
+/* Matches the glass ellipse in the emoji's picture. */
+.mirror-glass {
+  position: absolute;
+  left: 20.3%;
+  top: 10.9%;
+  width: 59.4%;
+  height: 78.2%;
+  overflow: hidden;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.mirror-glass video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scaleX(-1);
+}
+
+.mirror-shimmer {
+  position: absolute;
+  inset: 0 -60%;
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.55) 45%, #fff 50%, rgba(190, 235, 255, 0.7) 55%, transparent 62%);
+  transform: translateX(-55%);
+}
+
+.mirror-controls {
+  position: absolute;
+  inset-inline: 24px;
+  bottom: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.mirror-message {
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.mirror-switch {
+  width: 92px;
+  height: 52px;
+  padding: 4px;
+  border: none;
+  border-radius: 26px;
+  background: color-mix(in srgb, var(--ink) 20%, var(--surface));
+  pointer-events: auto;
+  transition: background-color 0.25s;
+}
+
+.mirror-switch[aria-checked="true"] {
+  background: #2e9d5b;
+}
+
+.mirror-knob {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #fff;
+  font-family: var(--emoji);
+  font-size: 1.4rem;
+  line-height: 1;
+  transition: transform 0.25s;
+}
+
+.mirror-switch[aria-checked="true"] .mirror-knob {
+  transform: translateX(40px);
+}
+
+[dir="rtl"] .mirror-switch[aria-checked="true"] .mirror-knob {
+  transform: translateX(-40px);
+}
+
+.mirror-switch.pressed .mirror-knob {
+  background: #e4e0ea;
+}
+
+/* On a low card, such as on a phone held sideways, the switch moves to the corner. */
+@container (max-height: 420px) {
+  .mirror-slot .big-card {
+    padding-bottom: 12px;
+  }
+
+  .mirror-slot .pic {
+    width: max(100cqh - 100px, 80px);
+  }
+
+  .mirror-controls {
+    inset-inline: auto 24px;
+    max-width: 30%;
+    align-items: flex-end;
+  }
+
+  .mirror-message {
+    text-align: end;
+  }
 }
 
 .dots {

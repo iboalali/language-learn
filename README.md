@@ -32,6 +32,10 @@ The 🎲 tile (مُنَوَّعات) opens 20 random cards from all categories, 
 
 The round button next to the language switch picks the theme: 🌓 follows the system's light or dark setting, ☀️ is always light and 🌙 always dark. The choice is remembered.
 
+## Camera in the mirror
+
+The mirror card has a 📷 switch that shows the front camera inside the mirror, so the child sees their own face. It is off every time the card appears. The browser asks for permission the first time. The camera runs only while the mirror card is on screen, and its picture is never saved or sent. Like the microphone, it needs `https://` or `localhost`.
+
 ## Recording your own voice
 
 Open Settings (⚙️ on the home screen) and tap "Turn on recording mode", or long-press the title (about 1.5 seconds). Tap a picture to record its word, or, inside a category, the title to record the category name. Swiping moves to the next card without speaking. Badges show what is recorded. Tap Done, or long-press the title again, to leave.
