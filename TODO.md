@@ -13,7 +13,7 @@
 - [x] Add German language support and a language switcher.
 - [ ] Test the German voice on a phone.
 - [x] Add a dark theme and a theme switcher (light, dark, follow the system).
-- [ ] Add more words from the emoji set. Agree on the list of words first, then add them with their pictures and voice clips. Emoji that come in skin tones use the middle one (🏽).
+- [x] Add more words from the emoji set, with their pictures and voice clips. Emoji that come in skin tones use the middle one (🏽).
 - [ ] Show the front camera inside the mirror on the mirror card (🪞), so the child sees their own face in it.
   - Off by default. A switch on the mirror card itself turns it on and off.
   - The mirror comes alive with an effect when it turns on: a shimmer sweeps across the glass and the camera picture fades in behind it. Turning it off plays the effect backward. With reduced motion set on the device, it only fades.
