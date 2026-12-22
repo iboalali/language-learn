@@ -6,7 +6,7 @@ Plain HTML, CSS and JavaScript with no build step. Open `index.html` in a browse
 
 ## Install and offline use
 
-The app is a progressive web app (PWA). On a phone or tablet, use the browser's "Add to Home screen" or "Install app" menu item to get it as an app with its own icon and no browser bars. After the first visit it also opens without a network connection.
+The app is a progressive web app (PWA). On a phone or tablet, use the browser's "Add to Home screen" or "Install app" menu item to get it as an app with its own icon and no browser bars. On Android the installed app runs in full screen, without the status bar and navigation bar. Swipe from the top or bottom edge of the screen to bring them back. After the first visit it also opens without a network connection.
 
 `sw.js` is the service worker. It serves every file from its cache and refreshes the cache in the background, so a change shows up on the visit after the one that downloaded it. Add new files to its `FILES` list, and bump `VERSION` when files are added or removed. The icons in `icons/` show the 🐱 picture on the mix tile's gradient. In the maskable ones the cat stays inside the middle 80%, because Android cuts off the edges.
 

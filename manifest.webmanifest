@@ -7,7 +7,7 @@
   "dir": "auto",
   "start_url": "./",
   "scope": "./",
-  "display": "standalone",
+  "display": "fullscreen",
   "orientation": "any",
   "background_color": "#fff8ee",
   "theme_color": "#fff8ee",

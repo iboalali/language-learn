@@ -730,7 +730,7 @@
       if (drag.moved) card.style.transform = `translateY(${drag.dy * 0.7}px)`;
     }
 
-    function onPointerUp() {
+    function onPointerUp(e) {
       if (scrub) return endScrub();
       if (!drag) return;
       const { dy, moved, t } = drag;
@@ -738,10 +738,12 @@
       if (!moved) return;
       justDragged = true;
       setTimeout(() => (justDragged = false), 0);
+      // The system takes over a swipe from the edge of the screen, so that one does not turn the card.
+      const canceled = e.type === 'pointercancel';
       const fast = Math.abs(dy) / (performance.now() - t) > 0.5;
       const offset = dy * 0.7;
       card.style.transform = '';
-      if (Math.abs(dy) > 80 || (fast && Math.abs(dy) > 30)) show(dy < 0 ? 1 : -1, offset);
+      if (!canceled && (Math.abs(dy) > 80 || (fast && Math.abs(dy) > 30))) show(dy < 0 ? 1 : -1, offset);
       else snapBack(offset);
     }
 
