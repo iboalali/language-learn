@@ -18,6 +18,7 @@ All words live in `js/data.js`:
 - `CATEGORIES` holds the categories and their items. Each item has an emoji and a name per language.
 - Each item's picture is the SVG for its emoji in `images/emoji/`, chosen by `emojiImage()`. A new emoji needs its file from Noto Emoji's [`2D/svg`](https://github.com/googlefonts/noto-emoji/tree/main/2D/svg) folder; the file name is `emoji_u` plus the emoji's code points in hex, without `fe0f`. Passing `{ img: 'path/to/picture.svg' }` as the item's last argument shows another picture instead.
 - `js/voices.js` lists the words that have a voice clip in `audio/<language>/<id>.mp3` (`category-<id>.mp3` for a category name). A word that is not listed uses the device voice.
+- `js/player.js` plays the clips. It decodes the clips of nearby cards ahead of time and skips the silence at the start of a file, so the voice starts together with the card's animation.
 
 ## Credits
 

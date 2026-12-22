@@ -64,6 +64,7 @@ const Recordings = (() => {
 
   // Starts the microphone. The returned stop() resolves to the recording, trimmed of silence.
   async function capture() {
+    if (navigator.audioSession) navigator.audioSession.type = 'play-and-record';
     const stream = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true },
     });

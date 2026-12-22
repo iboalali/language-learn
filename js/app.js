@@ -58,33 +58,24 @@
 
   function stopSpeaking() {
     if (currentAudio) {
-      currentAudio.pause();
+      currentAudio.stop();
       currentAudio = null;
     }
     if (speech) speech.cancel();
     document.querySelectorAll('.speaking').forEach((el) => el.classList.remove('speaking'));
   }
 
+  function clipUrl(entry) {
+    return Recordings.url(recKey(entry)) || entry.audio?.[lang];
+  }
+
   // Plays the parent's recording if there is one, else the bundled clip, else the device voice.
   function say(entry, onEnd = () => {}) {
     stopSpeaking();
 
-    const file = Recordings.url(recKey(entry)) || (entry.audio && entry.audio[lang]);
-    if (file) {
-      const audio = new Audio(file);
-      currentAudio = audio;
-      audio.onended = onEnd;
-      // A clip that cannot be loaded or played falls back to the device voice, unless something else took over.
-      const fail = () => {
-        if (currentAudio !== audio) return;
-        currentAudio = null;
-        speak(entry, onEnd);
-      };
-      audio.onerror = fail;
-      audio.play().catch(fail);
-      return;
-    }
-    speak(entry, onEnd);
+    const file = clipUrl(entry);
+    if (file) currentAudio = Player.play(file, onEnd, () => speak(entry, onEnd));
+    else speak(entry, onEnd);
   }
 
   function speak(entry, onEnd) {
@@ -455,6 +446,7 @@
     grid.append(mixTile);
 
     mount(header, parentBar(t('parentHome')), grid);
+    Player.preload([...CATEGORIES, MIX].map(clipUrl));
   }
 
   function renderCategory(cat) {
@@ -487,6 +479,7 @@
     app.classList.add('deck-view');
 
     if (speakOnOpen) say(cat);
+    else Player.preload([clipUrl(cat)]);
   }
 
   // One big card at a time. Swipe up (or arrow down, or scroll) for the next card, down for the previous one.
@@ -531,6 +524,11 @@
       node.classList.add('speaking');
     }
 
+    function preloadNearby() {
+      const nearby = [0, 1, -1, 2, -2].map((step) => items[(index + step + items.length * 2) % items.length]);
+      Player.preload(nearby.map(clipUrl));
+    }
+
     function updateDots() {
       [...dots.children].forEach((dot, i) => dot.classList.toggle('active', i === index));
     }
@@ -572,6 +570,7 @@
       running = [leave, enter];
 
       if (!parentMode) speakCard(card, items[index]);
+      preloadNearby();
     }
 
     function settle() {
@@ -648,6 +647,7 @@
     card = makeCard(items[index]);
     stage.prepend(card);
     updateDots();
+    preloadNearby();
     return stage;
   }
 
@@ -723,6 +723,7 @@
     pressed = null;
   };
   document.addEventListener('pointerdown', (e) => {
+    Player.wake();
     release();
     pressed = e.target.closest?.('button');
     pressed?.classList.add('pressed');
