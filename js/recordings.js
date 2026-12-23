@@ -4,6 +4,8 @@ const Recordings = (() => {
   const STORE = 'recordings';
   const SAMPLE_RATE = 24000;
   const MAX_SECONDS = 10;
+  // The press that starts a recording knocks on the microphone, so the first moment is thrown away.
+  const LEAD_SECONDS = 0.5;
   const urls = new Map();
   let dbPromise = null;
 
@@ -62,7 +64,7 @@ const Recordings = (() => {
     return Boolean(window.indexedDB && window.MediaRecorder && navigator.mediaDevices?.getUserMedia);
   }
 
-  // Starts the microphone. The returned stop() resolves to the recording, trimmed of silence.
+  // Starts the microphone and resolves when it is time to speak. The returned stop() resolves to the recording, trimmed of silence.
   async function capture() {
     if (navigator.audioSession) navigator.audioSession.type = 'play-and-record';
     const stream = await navigator.mediaDevices.getUserMedia({
@@ -83,6 +85,7 @@ const Recordings = (() => {
       };
     });
     recorder.start();
+    await new Promise((resolve) => setTimeout(resolve, LEAD_SECONDS * 1000));
     const timer = setTimeout(() => stop(), MAX_SECONDS * 1000);
 
     async function stop() {
@@ -113,7 +116,7 @@ const Recordings = (() => {
     source.buffer = decoded;
     source.connect(offline.destination);
     source.start();
-    const samples = (await offline.startRendering()).getChannelData(0);
+    const samples = (await offline.startRendering()).getChannelData(0).subarray(LEAD_SECONDS * SAMPLE_RATE);
 
     let peak = 0;
     for (const s of samples) peak = Math.max(peak, Math.abs(s));

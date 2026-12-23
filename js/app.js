@@ -324,6 +324,7 @@
     stopSpeaking();
     const key = recKey(entry);
     let session = null;
+    let starting = false;
 
     const status = el('p', { className: 'rec-status' });
     const recordBtn = el('button', { className: 'rec-btn rec-record' });
@@ -369,12 +370,21 @@
         finish();
         return;
       }
+      if (starting) return;
+      starting = true;
       stopSpeaking();
       try {
-        session = await Recordings.capture();
+        const captured = await Recordings.capture();
+        if (!dialog.open) {
+          captured.stop();
+          return;
+        }
+        session = captured;
       } catch (err) {
         refresh(t('micUnavailable') + (err.message || err.name));
         return;
+      } finally {
+        starting = false;
       }
       const started = session;
       started.done.then(() => {
