@@ -255,6 +255,11 @@
     });
   }
 
+  // The server dates the page with the time it was published. The cached copy keeps that date, so this is the version that is running.
+  function publishedAt() {
+    return new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(document.lastModified));
+  }
+
   function openSettings() {
     stopSpeaking();
     const status = el('p', { className: 'settings-status', role: 'status' });
@@ -310,6 +315,7 @@
       el('div', { className: 'settings-actions' }, [saveBtn, restoreBtn, input]),
       status,
       closeBtn,
+      el('p', { className: 'settings-updated', textContent: t('updated') + publishedAt() }),
     ]);
     closeBtn.addEventListener('click', () => dialog.close());
     dismissOutside(dialog);

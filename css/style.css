@@ -722,6 +722,12 @@ button {
   margin-top: 24px;
 }
 
+.settings-updated {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
 .settings-status {
   min-height: 1.4em;
   margin: 12px 0 4px;

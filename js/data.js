@@ -65,6 +65,7 @@ const UI = {
     backupSaved: (n) => `تم حفظ النسخة الاحتياطية. عدد التسجيلات: ${n}.`,
     backupRestored: (n) => `تمت الاستعادة. عدد التسجيلات: ${n}.`,
     backupInvalid: 'هذا الملف ليس نسخة احتياطية من هذا التطبيق.',
+    updated: 'آخر تحديث للتطبيق: ',
   },
   de: {
     home: 'Startseite',
@@ -106,6 +107,7 @@ const UI = {
     backupSaved: (n) => (n === 1 ? '1 Aufnahme gesichert.' : `${n} Aufnahmen gesichert.`),
     backupRestored: (n) => (n === 1 ? '1 Aufnahme wiederhergestellt.' : `${n} Aufnahmen wiederhergestellt.`),
     backupInvalid: 'Diese Datei ist keine Sicherung dieser App.',
+    updated: 'App aktualisiert: ',
   },
   en: {
     home: 'Home',
@@ -147,6 +149,7 @@ const UI = {
     backupSaved: (n) => (n === 1 ? 'Saved 1 recording.' : `Saved ${n} recordings.`),
     backupRestored: (n) => (n === 1 ? 'Restored 1 recording.' : `Restored ${n} recordings.`),
     backupInvalid: 'This file is not a backup from this app.',
+    updated: 'App updated: ',
   },
 };
 
