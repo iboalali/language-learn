@@ -53,6 +53,7 @@
 
 html,
 body {
+  touch-action: pan-y;
   margin: 0;
   min-height: 100%;
 }
@@ -65,7 +66,6 @@ body {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-  touch-action: manipulation;
   overscroll-behavior: none;
   transition: background 0.3s;
 }

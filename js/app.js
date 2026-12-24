@@ -8,6 +8,10 @@
   ];
   const LONG_PRESS_MS = 1500;
   const CARD_GAP = 32;
+  // A finger that stays down this long is resting, and moves this far (in pixels) before it counts as a swipe.
+  const RESTING_MS = 700;
+  const RESTING_SHIFT = 40;
+  const MAX_PRESS_WOBBLE = 24;
   const enabledLangs = Object.keys(LANGUAGES).filter((code) => LANGUAGES[code].enabled);
   const savedLang = localStorage.getItem(LANG_KEY);
   let lang = enabledLangs.includes(savedLang) ? savedLang : enabledLangs[0];
@@ -135,9 +139,12 @@
   function onLongPress(node, fn) {
     let timer = null;
     const cancel = () => clearTimeout(timer);
-    node.addEventListener('pointerdown', () => {
+    // A second finger or a palm is a hand resting on the screen.
+    document.addEventListener('pointerdown', cancel, true);
+    node.addEventListener('pointerdown', (e) => {
       node.longPressed = false;
       cancel();
+      if (!e.isPrimary || Math.max(e.width, e.height) > 70) return;
       timer = setTimeout(() => {
         node.longPressed = true;
         vibrate(30);
@@ -538,6 +545,7 @@
     let mirror = null;
     let drag = null;
     let scrub = null;
+    const fingers = new Map();
     let justDragged = false;
     let lastWheel = 0;
     let running = [];
@@ -646,8 +654,8 @@
     }
 
     // Sliding a finger along the dots flips through the cards. Only the card it stops on is spoken.
-    function startScrub(y) {
-      scrub = { from: index, timer: null };
+    function startScrub(id, y) {
+      scrub = { id, from: index, timer: null };
       dots.classList.add('scrubbing');
       items.forEach((entry) => {
         if (entry.img) new Image().src = entry.img;
@@ -707,13 +715,9 @@
     );
 
     stage.addEventListener('pointerdown', (e) => {
-      if (e.button > 0 || scrub) return;
-      if (dots.contains(e.target)) {
-        if (!drag) startScrub(e.clientY);
-        return;
-      }
-      settle();
-      drag = { y: e.clientY, x: e.clientX, t: performance.now(), dy: 0, moved: false };
+      if (e.button > 0) return;
+      fingers.set(e.pointerId, { y: e.clientY, t: performance.now(), onDots: dots.contains(e.target) });
+      if (!drag && !scrub) settle();
     });
 
     window.addEventListener('pointermove', onPointerMove);
@@ -733,23 +737,53 @@
     };
 
     function onPointerMove(e) {
-      if (scrub) return scrubTo(e.clientY);
-      if (!drag) return;
-      drag.dy = e.clientY - drag.y;
-      if (Math.abs(drag.dy) > 10) drag.moved = true;
-      if (drag.moved) card.style.transform = `translateY(${drag.dy * 0.7}px)`;
+      if (scrub) {
+        if (e.pointerId === scrub.id) scrubTo(e.clientY);
+        return;
+      }
+      const finger = fingers.get(e.pointerId);
+      if (!finger) return;
+      const dy = e.clientY - finger.y;
+      if (!drag) {
+        // The first finger that really moves leads. A hand that has been resting shifts a little without meaning to swipe.
+        const resting = performance.now() - finger.t > RESTING_MS;
+        if (Math.abs(dy) <= (resting ? RESTING_SHIFT : 10)) return;
+        if (finger.onDots) return startScrub(e.pointerId, e.clientY);
+        drag = { id: e.pointerId, dy: 0, t: resting ? performance.now() : finger.t };
+      }
+      if (e.pointerId !== drag.id) return;
+      drag.dy = dy;
+      card.style.transform = `translateY(${dy * 0.7}px)`;
     }
 
     function onPointerUp(e) {
-      if (scrub) return endScrub();
-      if (!drag) return;
-      const { dy, moved, t } = drag;
-      drag = null;
-      if (!moved) return;
-      justDragged = true;
-      setTimeout(() => (justDragged = false), 0);
-      // The system takes over a swipe from the edge of the screen, so that one does not turn the card.
       const canceled = e.type === 'pointercancel';
+      const finger = fingers.get(e.pointerId);
+      fingers.delete(e.pointerId);
+      if (scrub) {
+        if (e.pointerId === scrub.id) {
+          endScrub();
+          fingers.clear();
+        }
+        return;
+      }
+      if (!drag) {
+        if (finger?.onDots && !canceled && performance.now() - finger.t < RESTING_MS) {
+          startScrub(e.pointerId, e.clientY);
+          endScrub();
+        }
+        return;
+      }
+      if (e.pointerId !== drag.id) return;
+      const { dy, t } = drag;
+      drag = null;
+      // The other fingers of the hand that swiped must not turn the next card too.
+      fingers.clear();
+      if (Math.abs(dy) > MAX_PRESS_WOBBLE) {
+        justDragged = true;
+        setTimeout(() => (justDragged = false), 0);
+      }
+      // The system takes over a swipe from the edge of the screen, so that one does not turn the card.
       const fast = Math.abs(dy) / (performance.now() - t) > 0.5;
       const offset = dy * 0.7;
       card.style.transform = '';
@@ -869,6 +903,8 @@
   document.addEventListener('pointerdown', (e) => {
     Player.wake();
     release();
+    // js/touch.js shows which button a finger presses.
+    if (e.pointerType === 'touch') return;
     pressed = e.target.closest?.('button');
     pressed?.classList.add('pressed');
   });
