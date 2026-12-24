@@ -797,6 +797,16 @@
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
+  // Leaving the installed app with "back" shows a blank window while Android has the app pinned, so its home screen keeps "back".
+  let backGuard = null;
+  function guardBack(on) {
+    backGuard?.destroy();
+    backGuard = null;
+    if (!on || !window.CloseWatcher || window.matchMedia('(display-mode: browser)').matches) return;
+    backGuard = new CloseWatcher();
+    backGuard.onclose = () => guardBack(true);
+  }
+
   function render() {
     stopSpeaking();
     const { dir } = LANGUAGES[lang];
@@ -822,6 +832,7 @@
     } else {
       renderHome();
     }
+    guardBack(!cat);
     speakOnOpen = false;
     window.scrollTo(0, 0);
     updateNotice();
