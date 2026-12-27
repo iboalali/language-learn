@@ -1,0 +1,253 @@
+// Listens until someone has spoken, then repeats it in a higher voice and listens again.
+// The sound stays in this page's memory. It is never saved or sent.
+const Parrot = (() => {
+  // 1.5 is about seven semitones higher.
+  const PITCH = 1.5;
+  const MAX_SECONDS = 10;
+  const SILENCE_SECONDS = 0.9;
+  // Kept from before the voice was noticed, so the first sound of a word is not cut off.
+  const LEAD_SECONDS = 0.3;
+  const TAIL_SECONDS = 0.2;
+  // A tap on the phone is louder than the room but much shorter than a word.
+  const MIN_VOICE_SECONDS = 0.13;
+  // The press that opens the page knocks on the microphone, and the room echoes for a moment after playback.
+  const DEAF_AFTER_START = 0.5;
+  const DEAF_AFTER_PLAYBACK = 0.3;
+
+  function supported() {
+    return Boolean(window.AudioWorkletNode && navigator.mediaDevices?.getUserMedia);
+  }
+
+  // Makes the sound longer by the factor without changing its pitch. It overlaps short pieces, each taken where it best continues the one before.
+  function stretch(input, factor, rate) {
+    const hop = Math.round(rate * 0.02);
+    const reach = Math.round(rate * 0.0125);
+    const length = Math.round(input.length * factor);
+    const output = new Float32Array(length + 2 * hop);
+    const fade = Float32Array.from({ length: 2 * hop }, (_, i) => 0.5 - 0.5 * Math.cos((Math.PI * i) / hop));
+    const at = (i) => input[i] || 0;
+
+    function likeness(a, b, step) {
+      let product = 0;
+      let energy = 1e-9;
+      for (let i = 0; i < hop; i += step) {
+        const x = at(a + i);
+        product += x * at(b + i);
+        energy += x * x;
+      }
+      return product / Math.sqrt(energy);
+    }
+
+    function closest(center, span, step, next) {
+      let best = center;
+      let most = -Infinity;
+      for (let start = center - span; start <= center + span; start += step) {
+        const score = likeness(start, next, step);
+        if (score > most) {
+          most = score;
+          best = start;
+        }
+      }
+      return best;
+    }
+
+    let start = 0;
+    for (let out = 0; out < length; out += hop) {
+      if (out) start = closest(closest(Math.round(out / factor), reach, 4, start + hop), 3, 1, start + hop);
+      for (let i = 0; i < 2 * hop; i++) output[out + i] += at(start + i) * fade[i];
+    }
+    return output.subarray(0, length);
+  }
+
+  function join(blocks) {
+    const size = blocks[0].length;
+    const samples = new Float32Array(blocks.length * size);
+    blocks.forEach((block, i) => samples.set(block, i * size));
+    return samples;
+  }
+
+  function loudness(samples) {
+    let sum = 0;
+    for (const s of samples) sum += s * s;
+    return Math.sqrt(sum / samples.length);
+  }
+
+  // onState gets 'off', 'waiting', 'hearing', 'talking' or 'unavailable'. onLevel gets the current loudness from 0 to 1.
+  function create({ onState, onLevel }) {
+    let state = 'off';
+    let request = 0;
+    let stream = null;
+    let context = null;
+    let source = null;
+    let meter = null;
+    let phrase = null;
+    let deafUntil = 0;
+    let noise = 0.01;
+    let blocks = [];
+    let voiced = 0;
+    let lastLoud = 0;
+
+    function setState(value) {
+      state = value;
+      onState(value);
+      if (value !== 'hearing' && value !== 'talking') onLevel(0);
+    }
+
+    function listen(deafSeconds) {
+      deafUntil = context.currentTime + deafSeconds;
+      blocks = [];
+      voiced = 0;
+      setState('waiting');
+    }
+
+    function hear(block) {
+      if ((state !== 'waiting' && state !== 'hearing') || context.currentTime < deafUntil) return;
+      const seconds = block.length / context.sampleRate;
+      const level = loudness(block);
+      // The room's own noise level: it follows quiet moments quickly and loud ones slowly.
+      noise = level < noise ? noise + (level - noise) * 0.3 : noise * 2 ** (seconds / 4);
+      noise = Math.min(Math.max(noise, 0.001), 0.1);
+      const loud = level > (voiced ? Math.max(0.008, noise * 2) : Math.max(0.014, noise * 3.5));
+
+      blocks.push(block);
+      if (loud) {
+        voiced += seconds;
+        lastLoud = blocks.length;
+      }
+      if (!voiced) {
+        if (blocks.length * seconds > LEAD_SECONDS) blocks.shift();
+        return;
+      }
+
+      const quiet = (blocks.length - lastLoud) * seconds;
+      if (state === 'waiting') {
+        if (voiced >= MIN_VOICE_SECONDS) {
+          setState('hearing');
+        } else if (quiet > LEAD_SECONDS) {
+          blocks = blocks.slice(-Math.floor(LEAD_SECONDS / seconds));
+          voiced = 0;
+          return;
+        }
+      }
+      if (state !== 'hearing') return;
+      onLevel(Math.min(1, level * 6));
+      if (quiet >= SILENCE_SECONDS || blocks.length * seconds >= MAX_SECONDS) {
+        phrase = highVoice(join(blocks.slice(0, lastLoud + Math.ceil(TAIL_SECONDS / seconds))));
+        talk();
+      }
+    }
+
+    function highVoice(samples) {
+      const rate = context.sampleRate;
+      const voice = stretch(samples, PITCH, rate);
+      let peak = 0;
+      for (const s of voice) peak = Math.max(peak, Math.abs(s));
+      const gain = Math.min(0.9 / peak, 8);
+      const edge = Math.round(rate * 0.015);
+      const buffer = context.createBuffer(1, voice.length, rate);
+      buffer.copyToChannel(
+        voice.map((s, i) => s * gain * Math.min(1, i / edge, (voice.length - 1 - i) / edge)),
+        0
+      );
+      return buffer;
+    }
+
+    function hush() {
+      if (!source) return;
+      source.onended = null;
+      source.stop();
+      source.disconnect();
+      source = null;
+    }
+
+    function talk() {
+      hush();
+      source = context.createBufferSource();
+      source.buffer = phrase;
+      source.playbackRate.value = PITCH;
+      source.connect(meter);
+      source.onended = () => {
+        source = null;
+        listen(DEAF_AFTER_PLAYBACK + (context.outputLatency || 0));
+      };
+      source.start();
+      setState('talking');
+      requestAnimationFrame(showVoice);
+    }
+
+    function showVoice() {
+      if (state !== 'talking') return;
+      const samples = new Float32Array(meter.fftSize);
+      meter.getFloatTimeDomainData(samples);
+      onLevel(Math.min(1, loudness(samples) * 4));
+      requestAnimationFrame(showVoice);
+    }
+
+    async function start() {
+      if (state !== 'off' && state !== 'unavailable') return;
+      const current = ++request;
+      state = 'starting';
+      let opened = null;
+      let audio = null;
+      const discard = () => {
+        opened?.getTracks().forEach((track) => track.stop());
+        audio?.close();
+      };
+      try {
+        if (navigator.audioSession) navigator.audioSession.type = 'play-and-record';
+        audio = new AudioContext({ latencyHint: 'interactive' });
+        // With echo cancellation, Android plays the answer at the quiet volume of a phone call. The parrot does not listen while it talks, so it is not needed.
+        opened = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
+        });
+        await audio.audioWorklet.addModule('js/parrot-worklet.js');
+        await audio.resume();
+      } catch {
+        discard();
+        if (current === request) setState('unavailable');
+        return;
+      }
+      if (current !== request) {
+        discard();
+        return;
+      }
+
+      stream = opened;
+      context = audio;
+      stream.getAudioTracks()[0].onended = stop;
+      const rumble = new BiquadFilterNode(context, { type: 'highpass', frequency: 100 });
+      const ear = new AudioWorkletNode(context, 'parrot-ear', { numberOfOutputs: 0, channelCount: 1, channelCountMode: 'explicit' });
+      ear.port.onmessage = (e) => {
+        if (current === request) hear(e.data);
+      };
+      context.createMediaStreamSource(stream).connect(rumble).connect(ear);
+      meter = new AnalyserNode(context, { fftSize: 1024 });
+      meter.connect(context.destination);
+      noise = 0.01;
+      listen(DEAF_AFTER_START);
+    }
+
+    // Turns the microphone off and forgets what was said.
+    function stop() {
+      request++;
+      hush();
+      stream?.getTracks().forEach((track) => track.stop());
+      context?.close();
+      stream = null;
+      context = null;
+      phrase = null;
+      blocks = [];
+      setState('off');
+    }
+
+    // Turns the microphone on, or says the last thing again.
+    function press() {
+      if (state === 'off' || state === 'unavailable') start();
+      else if (phrase && (state === 'waiting' || state === 'talking')) talk();
+    }
+
+    return { start, stop, press };
+  }
+
+  return { supported, create };
+})();

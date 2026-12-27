@@ -50,6 +50,11 @@ const UI = {
     saveFailed: 'فشل الحفظ: ',
     mirrorCamera: 'الكاميرا في المرآة',
     cameraUnavailable: 'الكاميرا غير متاحة. تحقّق من إذن الكاميرا لهذه الصفحة.',
+    parrotWaiting: 'قُل شيئًا!',
+    parrotHearing: 'أسمعك…',
+    parrotTalking: 'الآن دوري!',
+    parrotOff: 'اضغط على الببغاء للبدء.',
+    parrotUnavailable: 'الميكروفون غير متاح. تحقّق من إذن الميكروفون لهذه الصفحة، ثم اضغط على الببغاء.',
     micUnavailable: 'الميكروفون غير متاح: ',
     confirmDelete: 'حذف هذا التسجيل؟',
     settings: 'الإعدادات',
@@ -92,6 +97,11 @@ const UI = {
     saveFailed: 'Speichern fehlgeschlagen: ',
     mirrorCamera: 'Kamera im Spiegel',
     cameraUnavailable: 'Die Kamera ist nicht verfügbar. Prüfe, ob diese Seite sie benutzen darf.',
+    parrotWaiting: 'Sag etwas!',
+    parrotHearing: 'Ich höre zu…',
+    parrotTalking: 'Jetzt bin ich dran!',
+    parrotOff: 'Tippe auf den Papagei, um zu starten.',
+    parrotUnavailable: 'Das Mikrofon ist nicht verfügbar. Prüfe, ob diese Seite es benutzen darf, und tippe dann auf den Papagei.',
     micUnavailable: 'Das Mikrofon ist nicht verfügbar: ',
     confirmDelete: 'Diese Aufnahme löschen?',
     settings: 'Einstellungen',
@@ -134,6 +144,11 @@ const UI = {
     saveFailed: 'Saving failed: ',
     mirrorCamera: 'Camera in the mirror',
     cameraUnavailable: 'The camera is not available. Check that this page is allowed to use it.',
+    parrotWaiting: 'Say something!',
+    parrotHearing: 'I’m listening…',
+    parrotTalking: 'My turn!',
+    parrotOff: 'Tap the parrot to start.',
+    parrotUnavailable: 'The microphone is not available. Check that this page is allowed to use it, then tap the parrot.',
     micUnavailable: 'The microphone is not available: ',
     confirmDelete: 'Delete this recording?',
     settings: 'Settings',
@@ -176,6 +191,14 @@ const MIX = {
   color: '#D7C4F5',
   size: 20,
   name: { ar: 'مُنَوَّعات', de: 'Gemischt', en: 'Mix' },
+};
+
+// The tile of the parrot that repeats what it hears (js/parrot.js).
+const PARROT = {
+  id: 'parrot',
+  emoji: '🦜',
+  color: '#FFADAD',
+  name: { ar: 'بَبَّغاء', de: 'Papagei', en: 'Parrot' },
 };
 
 const CATEGORIES = [
@@ -412,7 +435,7 @@ const CATEGORIES = [
   },
 ];
 
-for (const entry of [MIX, ...CATEGORIES]) entry.img = emojiImage(entry.emoji);
+for (const entry of [MIX, PARROT, ...CATEGORIES]) entry.img = emojiImage(entry.emoji);
 
 // `audio` holds the clips listed in js/voices.js: { ar: 'audio/ar/apple.mp3' }.
 function addAudio(entry, clip) {
@@ -420,6 +443,7 @@ function addAudio(entry, clip) {
   entry.audio = Object.fromEntries(languages.map((language) => [language, `audio/${language}/${clip}.mp3`]));
 }
 addAudio(MIX, 'category-mix');
+addAudio(PARROT, 'category-parrot');
 for (const category of CATEGORIES) {
   addAudio(category, `category-${category.id}`);
   for (const entry of category.items) addAudio(entry, entry.id);

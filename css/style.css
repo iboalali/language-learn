@@ -505,6 +505,30 @@ button {
   }
 }
 
+/* The ring and the parrot follow the loudness of the voice. */
+.parrot-card .label {
+  min-height: 2.6em;
+  font-size: clamp(1.4rem, 5.5vmin, 2.6rem);
+}
+
+.parrot-card[data-state="unavailable"] .label {
+  color: var(--muted);
+  font-size: 1.05rem;
+}
+
+.parrot-card:is([data-state="off"], [data-state="unavailable"]) .pic {
+  opacity: 0.45;
+}
+
+.parrot-card[data-state="hearing"] {
+  border-color: #2e9d5b;
+  box-shadow: 0 0 0 calc(4px + 16px * var(--level, 0)) color-mix(in srgb, #2e9d5b 45%, transparent), var(--shadow);
+}
+
+.parrot-card[data-state="talking"] .pic img {
+  transform: translateY(calc(-6% * var(--level, 0))) rotate(calc(-10deg * var(--level, 0))) scale(calc(1 + 0.18 * var(--level, 0)));
+}
+
 /* The box around the dots is wide enough for a finger. The dots move closer together when the stage is low. */
 .dots {
   --pitch: min(15px, (100cqh - 24px) / var(--n));
@@ -779,5 +803,9 @@ button {
   .card.pop .pic,
   .swipe-hint {
     animation: none;
+  }
+
+  .parrot-card[data-state="talking"] .pic img {
+    transform: none;
   }
 }

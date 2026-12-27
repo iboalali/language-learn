@@ -38,6 +38,12 @@ The round button next to the language switch picks the theme: 🌓 follows the s
 
 The mirror card has a 📷 switch that shows the front camera inside the mirror, so the child sees their own face. It is off every time the card appears. The browser asks for permission the first time. The camera runs only while the mirror card is on screen, and its picture is never saved or sent. Like the microphone, it needs `https://` or `localhost`.
 
+## The parrot
+
+The 🦜 tile opens a parrot that repeats what it hears in a higher voice (`js/parrot.js`). It listens by itself, waits until nobody has spoken for about a second, answers, and listens again. One phrase lasts at most 10 seconds. A tap on the parrot says the last phrase again.
+
+The microphone runs only while the parrot is open and on screen. What it hears stays in the page's memory until the parrot is closed, and it is never saved or sent. `PITCH` sets how high the voice is; the speed stays the same. Like the mirror's camera, it needs `https://` or `localhost`.
+
 ## Recording your own voice
 
 Open Settings (⚙️ on the home screen) and tap "Turn on recording mode", or long-press the title (about 1.5 seconds). Tap a picture to record its word, or, inside a category, the title to record the category name. Swiping moves to the next card without speaking. Badges show what is recorded. Tap Done, or long-press the title again, to leave.

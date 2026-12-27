@@ -500,13 +500,23 @@
         return tile;
       })
     );
-    grid.append(mixTile);
+
+    const parrotTile = el('button', { className: 'tile' }, [
+      picture(PARROT),
+      el('span', { className: 'label', textContent: PARROT.name[lang] }),
+    ]);
+    parrotTile.style.setProperty('--c', PARROT.color);
+    parrotTile.addEventListener('click', () => {
+      speakOnOpen = true;
+      location.hash = '#/' + PARROT.id;
+    });
+    grid.append(mixTile, parrotTile);
 
     mount(header, parentBar(t('parentHome')), grid);
     Player.preload([...CATEGORIES, MIX].map(clipUrl));
   }
 
-  function renderCategory(cat) {
+  function backButton() {
     const back = el('button', {
       className: 'home-btn',
       innerHTML: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>',
@@ -517,7 +527,55 @@
       if (history.length > 1 && history.state?.fromHome) history.back();
       else location.hash = '';
     });
+    return back;
+  }
 
+  function renderParrot() {
+    const title = el('h1', { className: 'title', textContent: PARROT.name[lang] });
+    const status = el('span', { className: 'label', role: 'status' });
+    const card = el('button', { className: 'card big-card parrot-card', ariaLabel: PARROT.name[lang] }, [picture(PARROT), status]);
+    const stage = el('div', { className: 'stage' }, el('div', { className: 'card-slot' }, card));
+    stage.style.setProperty('--c', PARROT.color);
+
+    function show(state) {
+      card.dataset.state = state;
+      status.textContent = t('parrot' + state[0].toUpperCase() + state.slice(1));
+    }
+
+    if (Parrot.supported()) {
+      const parrot = Parrot.create({ onState: show, onLevel: (level) => card.style.setProperty('--level', level) });
+      let resume = false;
+      const onHide = () => {
+        if (document.hidden) {
+          resume = !['off', 'unavailable'].includes(card.dataset.state);
+          parrot.stop();
+        } else if (resume) {
+          parrot.start();
+        }
+      };
+      document.addEventListener('visibilitychange', onHide);
+      viewCleanup = () => {
+        document.removeEventListener('visibilitychange', onHide);
+        parrot.stop();
+      };
+      card.addEventListener('click', () => {
+        pop(card);
+        parrot.press();
+      });
+      show('off');
+      // The browser plays sound only after a press, so opening the page by its address waits for one.
+      if (speakOnOpen) parrot.start();
+    } else {
+      card.dataset.state = 'unavailable';
+      status.textContent = t('cannotRecord');
+    }
+
+    mount(el('header', { className: 'topbar' }, [backButton(), title]), stage);
+    app.classList.add('deck-view');
+    setPageColor(PARROT.color);
+  }
+
+  function renderCategory(cat) {
     const titleBtn = el('button', { className: 'title title-btn' }, [
       el('span', { className: 'title-emoji', textContent: cat.emoji }),
       el('span', { textContent: cat.name[lang] }),
@@ -530,7 +588,7 @@
     });
     onLongPress(titleBtn, toggleParentMode);
 
-    const header = el('header', { className: 'topbar' }, [back, titleBtn]);
+    const header = el('header', { className: 'topbar' }, [backButton(), titleBtn]);
     const deck = cardDeck(cat.items, cat.color, lastIndex.get(cat.id) || 0, (i) => lastIndex.set(cat.id, i));
 
     mount(
@@ -866,13 +924,16 @@
       mixItems ||= shuffle(CATEGORIES.flatMap((c) => c.items)).slice(0, MIX.size);
       cat = Object.assign(MIX, { items: mixItems });
     }
-    if (cat) {
-      if (speakOnOpen) history.replaceState({ fromHome: true }, '');
+    const isParrot = id === PARROT.id;
+    if (speakOnOpen && (cat || isParrot)) history.replaceState({ fromHome: true }, '');
+    if (isParrot) {
+      renderParrot();
+    } else if (cat) {
       renderCategory(cat);
     } else {
       renderHome();
     }
-    guardBack(!cat);
+    guardBack(!cat && !isParrot);
     speakOnOpen = false;
     window.scrollTo(0, 0);
     updateNotice();

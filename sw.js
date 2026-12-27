@@ -1,6 +1,6 @@
 // Serves the app from the cache so it opens offline, and refreshes the cache from the network in the background.
 // Bump VERSION when files are added or removed, so old caches are cleared. Card pictures and voice clips are added from js/data.js.
-const VERSION = 'v13';
+const VERSION = 'v14';
 const CACHE = `first-words-${VERSION}`;
 const FILES = [
   './',
@@ -13,6 +13,8 @@ const FILES = [
   'js/recordings.js',
   'js/player.js',
   'js/mirror.js',
+  'js/parrot.js',
+  'js/parrot-worklet.js',
   'js/app.js',
   'js/touch.js',
   'js/fullscreen.js',
@@ -26,7 +28,7 @@ const FILES = [
 
 // The pictures and clips follow the word list, so they are read from it rather than listed here.
 importScripts('js/voices.js', 'js/data.js');
-const ENTRIES = [MIX, ...CATEGORIES, ...CATEGORIES.flatMap((c) => c.items)];
+const ENTRIES = [MIX, PARROT, ...CATEGORIES, ...CATEGORIES.flatMap((c) => c.items)];
 FILES.push(...new Set(ENTRIES.flatMap((entry) => [entry.img, ...Object.values(entry.audio)])));
 
 self.addEventListener('install', (event) => {
