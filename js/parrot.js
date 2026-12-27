@@ -1,8 +1,9 @@
-// Listens until someone has spoken, then repeats it in a higher voice and listens again.
+// Listens until someone has spoken, then repeats it in a higher or deeper voice and listens again.
 // The sound stays in this page's memory. It is never saved or sent.
 const Parrot = (() => {
-  // 1.5 is about seven semitones higher.
-  const PITCH = 1.5;
+  const PITCH_KEY = 'parrot-pitch';
+  // In semitones, compared with the voice it hears.
+  const PITCH_RANGE = { min: -8, max: 12, standard: 7 };
   const MAX_SECONDS = 10;
   const SILENCE_SECONDS = 0.9;
   // Kept from before the voice was noticed, so the first sound of a word is not cut off.
@@ -72,6 +73,49 @@ const Parrot = (() => {
     return Math.sqrt(sum / samples.length);
   }
 
+  function pitch() {
+    const saved = Number(localStorage.getItem(PITCH_KEY) ?? PITCH_RANGE.standard);
+    return saved >= PITCH_RANGE.min && saved <= PITCH_RANGE.max ? saved : PITCH_RANGE.standard;
+  }
+
+  function setPitch(semitones) {
+    localStorage.setItem(PITCH_KEY, semitones);
+  }
+
+  // Returns a source that says the samples in the parrot's voice, at the speed they were spoken.
+  function parrotVoice(context, samples, rate) {
+    const factor = 2 ** (pitch() / 12);
+    const voice = stretch(samples, factor, rate);
+    let peak = 0;
+    for (const s of voice) peak = Math.max(peak, Math.abs(s));
+    const gain = peak ? Math.min(0.9 / peak, 8) : 1;
+    const edge = Math.round(rate * 0.015);
+    const buffer = context.createBuffer(1, voice.length, rate);
+    buffer.copyToChannel(
+      voice.map((s, i) => s * gain * Math.min(1, i / edge, (voice.length - 1 - i) / edge)),
+      0
+    );
+    return new AudioBufferSourceNode(context, { buffer, playbackRate: factor });
+  }
+
+  // Says a voice clip in the parrot's voice. Returns a function that stops it.
+  function sample(url) {
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    const context = new AudioContext();
+    const stop = () => {
+      if (context.state !== 'closed') context.close();
+    };
+    (async () => {
+      const clip = await context.decodeAudioData(await (await fetch(url)).arrayBuffer());
+      if (context.state === 'closed') return;
+      const source = parrotVoice(context, clip.getChannelData(0), clip.sampleRate);
+      source.onended = stop;
+      source.connect(context.destination);
+      source.start();
+    })().catch(stop);
+    return stop;
+  }
+
   // onState gets 'off', 'waiting', 'hearing', 'talking' or 'unavailable'. onLevel gets the current loudness from 0 to 1.
   function create({ onState, onLevel }) {
     let state = 'off';
@@ -132,24 +176,9 @@ const Parrot = (() => {
       if (state !== 'hearing') return;
       onLevel(Math.min(1, level * 6));
       if (quiet >= SILENCE_SECONDS || blocks.length * seconds >= MAX_SECONDS) {
-        phrase = highVoice(join(blocks.slice(0, lastLoud + Math.ceil(TAIL_SECONDS / seconds))));
+        phrase = join(blocks.slice(0, lastLoud + Math.ceil(TAIL_SECONDS / seconds)));
         talk();
       }
-    }
-
-    function highVoice(samples) {
-      const rate = context.sampleRate;
-      const voice = stretch(samples, PITCH, rate);
-      let peak = 0;
-      for (const s of voice) peak = Math.max(peak, Math.abs(s));
-      const gain = Math.min(0.9 / peak, 8);
-      const edge = Math.round(rate * 0.015);
-      const buffer = context.createBuffer(1, voice.length, rate);
-      buffer.copyToChannel(
-        voice.map((s, i) => s * gain * Math.min(1, i / edge, (voice.length - 1 - i) / edge)),
-        0
-      );
-      return buffer;
     }
 
     function hush() {
@@ -162,9 +191,7 @@ const Parrot = (() => {
 
     function talk() {
       hush();
-      source = context.createBufferSource();
-      source.buffer = phrase;
-      source.playbackRate.value = PITCH;
+      source = parrotVoice(context, phrase, context.sampleRate);
       source.connect(meter);
       source.onended = () => {
         source = null;
@@ -249,5 +276,5 @@ const Parrot = (() => {
     return { start, stop, press };
   }
 
-  return { supported, create };
+  return { supported, create, pitch, setPitch, sample, PITCH_RANGE };
 })();

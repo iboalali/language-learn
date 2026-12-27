@@ -304,12 +304,35 @@
     const restoreBtn = el('button', { className: 'rec-btn', textContent: t('backupRestore') });
     restoreBtn.addEventListener('click', () => input.click());
 
+    const { min, max } = Parrot.PITCH_RANGE;
+    const pitch = el('input', { type: 'range', min, max, step: 1, value: Parrot.pitch(), ariaLabel: t('parrotPitch') });
+    const sampleBtn = el('button', { className: 'rec-btn', textContent: t('play') });
+    const sampleWord = CATEGORIES.flatMap((c) => c.items).find((entry) => entry.id === 'elephant');
+    let stopSample = () => {};
+    const playSample = () => {
+      stopSample();
+      stopSample = Parrot.sample(clipUrl(sampleWord));
+    };
+    pitch.addEventListener('input', () => Parrot.setPitch(pitch.value));
+    pitch.addEventListener('change', playSample);
+    sampleBtn.addEventListener('click', playSample);
+
     const closeBtn = el('button', { className: 'rec-btn rec-close', textContent: t('close') });
     const dialog = el('dialog', { className: 'recorder settings' }, [
       el('h2', { className: 'settings-title', textContent: t('settings') }),
       el('h3', { className: 'settings-heading', textContent: t('recordModeTitle') }),
       el('p', { className: 'settings-help', textContent: t('recordModeHelp') }),
       el('div', { className: 'settings-actions' }, [modeBtn]),
+      el('h3', { className: 'settings-heading', textContent: t('parrotPitch') }),
+      el('p', { className: 'settings-help', textContent: t('parrotPitchHelp') }),
+      el('div', { className: 'settings-actions' }, [
+        el('div', { className: 'settings-pitch' }, [
+          el('span', { textContent: '🐻', ariaHidden: 'true' }),
+          pitch,
+          el('span', { textContent: '🐭', ariaHidden: 'true' }),
+        ]),
+        sampleBtn,
+      ]),
       el('h3', { className: 'settings-heading', textContent: t('backupTitle') }),
       el('p', { className: 'settings-help', textContent: t('backupHelp') }),
       el('div', { className: 'settings-actions' }, [saveBtn, restoreBtn, input]),
@@ -320,6 +343,7 @@
     closeBtn.addEventListener('click', () => dialog.close());
     dismissOutside(dialog);
     dialog.addEventListener('close', () => {
+      stopSample();
       dialog.remove();
       render();
     });
