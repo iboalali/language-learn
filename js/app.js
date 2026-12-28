@@ -235,9 +235,9 @@
     return el('div', { className: 'parent-bar' }, [el('span', { textContent: text }), done]);
   }
 
-  function settingsButton() {
+  function settingsButton(open) {
     const button = el('button', { className: 'theme-btn', textContent: '⚙️', ariaLabel: t('settings'), title: t('settings') });
-    button.addEventListener('click', openSettings);
+    button.addEventListener('click', open);
     return button;
   }
 
@@ -274,6 +274,22 @@
       input,
       el('span', { textContent: '🐭', ariaHidden: 'true' }),
     ]);
+  }
+
+  // Returns the open dialog.
+  function openPitchSettings(onRelease) {
+    const closeBtn = el('button', { className: 'rec-btn rec-close', textContent: t('close') });
+    const dialog = el('dialog', { className: 'recorder settings' }, [
+      el('h2', { className: 'settings-title', textContent: t('parrotPitch') }),
+      el('p', { className: 'settings-help', textContent: t('parrotPitchHelp') }),
+      el('div', { className: 'settings-actions' }, [pitchSlider(onRelease), closeBtn]),
+    ]);
+    closeBtn.addEventListener('click', () => dialog.close());
+    dismissOutside(dialog);
+    dialog.addEventListener('close', () => dialog.remove());
+    document.body.append(dialog);
+    dialog.showModal();
+    return dialog;
   }
 
   function openSettings() {
@@ -493,7 +509,7 @@
 
     const header = el('header', { className: 'topbar home-bar' }, [
       title,
-      el('div', { className: 'controls' }, [settingsButton(), themeButton(), languageSwitch()]),
+      el('div', { className: 'controls' }, [settingsButton(openSettings), themeButton(), languageSwitch()]),
     ]);
 
     const mixTile = el('button', { className: 'tile mix-tile' }, [
@@ -567,7 +583,7 @@
     const card = el('button', { className: 'card big-card parrot-card', ariaLabel: PARROT.name[lang] }, [picture(PARROT), status]);
     const stage = el('div', { className: 'stage' }, el('div', { className: 'card-slot' }, card));
     stage.style.setProperty('--c', PARROT.color);
-    let slider = null;
+    let settings = null;
 
     function show(state) {
       card.dataset.state = state;
@@ -577,6 +593,7 @@
     if (Parrot.supported()) {
       const parrot = Parrot.create({ onState: show, onLevel: (level) => card.style.setProperty('--level', level) });
       let resume = false;
+      let dialog = null;
       const onHide = () => {
         if (document.hidden) {
           resume = !['off', 'unavailable'].includes(card.dataset.state);
@@ -588,13 +605,15 @@
       document.addEventListener('visibilitychange', onHide);
       viewCleanup = () => {
         document.removeEventListener('visibilitychange', onHide);
+        dialog?.close();
         parrot.stop();
       };
       card.addEventListener('click', () => {
         pop(card);
         parrot.press();
       });
-      slider = pitchSlider(() => parrot.tryPitch(pitchSampleUrl()).catch(() => {}));
+      const tryPitch = () => parrot.tryPitch(pitchSampleUrl()).catch(() => {});
+      settings = settingsButton(() => (dialog = openPitchSettings(tryPitch)));
       show('off');
       // The browser plays sound only after a press, so opening the page by its address waits for one.
       if (speakOnOpen) parrot.start();
@@ -603,7 +622,7 @@
       status.textContent = t('cannotRecord');
     }
 
-    mount(el('header', { className: 'topbar' }, [backButton(), title]), stage, slider);
+    mount(el('header', { className: 'topbar' }, [backButton(), title, settings].filter(Boolean)), stage);
     app.classList.add('deck-view');
     setPageColor(PARROT.color);
   }

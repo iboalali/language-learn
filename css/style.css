@@ -546,13 +546,6 @@ button {
   }
 }
 
-.deck-view > .pitch-slider {
-  box-sizing: border-box;
-  width: min(100%, 560px);
-  margin-inline: auto;
-  padding: 0 32px max(16px, env(safe-area-inset-bottom));
-}
-
 /* The box around the dots is wide enough for a finger. The dots move closer together when the stage is low. */
 .dots {
   --pitch: min(15px, (100cqh - 24px) / var(--n));
