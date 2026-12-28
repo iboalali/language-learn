@@ -5,7 +5,7 @@ const Parrot = (() => {
   // In semitones, compared with the voice it hears.
   const PITCH_RANGE = { min: -8, max: 12, standard: 7 };
   const MAX_SECONDS = 10;
-  const SILENCE_SECONDS = 0.9;
+  const SILENCE_SECONDS = 0.5;
   // Kept from before the voice was noticed, so the first sound of a word is not cut off.
   const LEAD_SECONDS = 0.3;
   const TAIL_SECONDS = 0.2;
@@ -125,6 +125,7 @@ const Parrot = (() => {
     let source = null;
     let meter = null;
     let phrase = null;
+    let stopSample = null;
     let deafUntil = 0;
     let noise = 0.01;
     let blocks = [];
@@ -212,6 +213,7 @@ const Parrot = (() => {
 
     async function start() {
       if (state !== 'off' && state !== 'unavailable') return;
+      stopSample?.();
       const current = ++request;
       state = 'starting';
       let opened = null;
@@ -257,6 +259,7 @@ const Parrot = (() => {
     // Turns the microphone off and forgets what was said.
     function stop() {
       request++;
+      stopSample?.();
       hush();
       stream?.getTracks().forEach((track) => track.stop());
       context?.close();
@@ -270,10 +273,30 @@ const Parrot = (() => {
     // Turns the microphone on, or says the last thing again.
     function press() {
       if (state === 'off' || state === 'unavailable') start();
-      else if (phrase && (state === 'waiting' || state === 'talking')) talk();
+      else repeat();
     }
 
-    return { start, stop, press };
+    function repeat() {
+      if (phrase && (state === 'waiting' || state === 'talking')) talk();
+    }
+
+    // Lets a changed pitch be heard on the last thing that was said, or on the voice clip when nothing was said yet.
+    async function tryPitch(url) {
+      if (state === 'off' || state === 'unavailable') {
+        stopSample?.();
+        stopSample = sample(url);
+        return;
+      }
+      if (!phrase && state === 'waiting') {
+        const current = request;
+        const clip = await context.decodeAudioData(await (await fetch(url)).arrayBuffer());
+        if (current !== request) return;
+        phrase ||= clip.getChannelData(0);
+      }
+      repeat();
+    }
+
+    return { start, stop, press, tryPitch };
   }
 
   return { supported, create, pitch, setPitch, sample, PITCH_RANGE };

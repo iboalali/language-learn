@@ -17,7 +17,7 @@
     const target = touch.target;
     const button = target.closest?.('button');
     if (button) return button;
-    if (target.closest?.('.dots, .topbar, .parent-bar, .notice, dialog') || document.querySelector('dialog[open]')) return null;
+    if (target.closest?.('.dots, .pitch-slider, .topbar, .parent-bar, .notice, dialog') || document.querySelector('dialog[open]')) return null;
     let nearest = null;
     let least = REACH;
     for (const candidate of document.querySelectorAll('.tile, .big-card')) {

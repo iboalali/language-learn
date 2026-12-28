@@ -529,6 +529,30 @@ button {
   transform: translateY(calc(-6% * var(--level, 0))) rotate(calc(-10deg * var(--level, 0))) scale(calc(1 + 0.18 * var(--level, 0)));
 }
 
+@media (orientation: landscape) and (max-height: 520px) {
+  .parrot-card {
+    flex-direction: row;
+    gap: 20px;
+  }
+
+  .parrot-card .pic {
+    flex: none;
+    font-size: min(36vmin, 100cqh - 90px);
+  }
+
+  .parrot-card .label {
+    min-height: 0;
+    margin-top: 0;
+  }
+}
+
+.deck-view > .pitch-slider {
+  box-sizing: border-box;
+  width: min(100%, 560px);
+  margin-inline: auto;
+  padding: 0 32px max(16px, env(safe-area-inset-bottom));
+}
+
 /* The box around the dots is wide enough for a finger. The dots move closer together when the stage is low. */
 .dots {
   --pitch: min(15px, (100cqh - 24px) / var(--n));
@@ -746,7 +770,7 @@ button {
   margin-top: 24px;
 }
 
-.settings-pitch {
+.pitch-slider {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -754,7 +778,7 @@ button {
   font-size: 1.8rem;
 }
 
-.settings-pitch input {
+.pitch-slider input {
   flex: 1;
   min-width: 0;
   height: 44px;

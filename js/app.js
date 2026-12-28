@@ -260,6 +260,22 @@
     return new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(document.lastModified));
   }
 
+  function pitchSampleUrl() {
+    return clipUrl(CATEGORIES.flatMap((c) => c.items).find((entry) => entry.id === 'elephant'));
+  }
+
+  function pitchSlider(onRelease) {
+    const { min, max } = Parrot.PITCH_RANGE;
+    const input = el('input', { type: 'range', min, max, step: 1, value: Parrot.pitch(), ariaLabel: t('parrotPitch') });
+    input.addEventListener('input', () => Parrot.setPitch(input.value));
+    input.addEventListener('change', onRelease);
+    return el('div', { className: 'pitch-slider' }, [
+      el('span', { textContent: '🐻', ariaHidden: 'true' }),
+      input,
+      el('span', { textContent: '🐭', ariaHidden: 'true' }),
+    ]);
+  }
+
   function openSettings() {
     stopSpeaking();
     const status = el('p', { className: 'settings-status', role: 'status' });
@@ -304,17 +320,12 @@
     const restoreBtn = el('button', { className: 'rec-btn', textContent: t('backupRestore') });
     restoreBtn.addEventListener('click', () => input.click());
 
-    const { min, max } = Parrot.PITCH_RANGE;
-    const pitch = el('input', { type: 'range', min, max, step: 1, value: Parrot.pitch(), ariaLabel: t('parrotPitch') });
     const sampleBtn = el('button', { className: 'rec-btn', textContent: t('play') });
-    const sampleWord = CATEGORIES.flatMap((c) => c.items).find((entry) => entry.id === 'elephant');
     let stopSample = () => {};
     const playSample = () => {
       stopSample();
-      stopSample = Parrot.sample(clipUrl(sampleWord));
+      stopSample = Parrot.sample(pitchSampleUrl());
     };
-    pitch.addEventListener('input', () => Parrot.setPitch(pitch.value));
-    pitch.addEventListener('change', playSample);
     sampleBtn.addEventListener('click', playSample);
 
     const closeBtn = el('button', { className: 'rec-btn rec-close', textContent: t('close') });
@@ -326,11 +337,7 @@
       el('h3', { className: 'settings-heading', textContent: t('parrotPitch') }),
       el('p', { className: 'settings-help', textContent: t('parrotPitchHelp') }),
       el('div', { className: 'settings-actions' }, [
-        el('div', { className: 'settings-pitch' }, [
-          el('span', { textContent: '🐻', ariaHidden: 'true' }),
-          pitch,
-          el('span', { textContent: '🐭', ariaHidden: 'true' }),
-        ]),
+        pitchSlider(playSample),
         sampleBtn,
       ]),
       el('h3', { className: 'settings-heading', textContent: t('backupTitle') }),
@@ -560,6 +567,7 @@
     const card = el('button', { className: 'card big-card parrot-card', ariaLabel: PARROT.name[lang] }, [picture(PARROT), status]);
     const stage = el('div', { className: 'stage' }, el('div', { className: 'card-slot' }, card));
     stage.style.setProperty('--c', PARROT.color);
+    let slider = null;
 
     function show(state) {
       card.dataset.state = state;
@@ -586,6 +594,7 @@
         pop(card);
         parrot.press();
       });
+      slider = pitchSlider(() => parrot.tryPitch(pitchSampleUrl()).catch(() => {}));
       show('off');
       // The browser plays sound only after a press, so opening the page by its address waits for one.
       if (speakOnOpen) parrot.start();
@@ -594,7 +603,7 @@
       status.textContent = t('cannotRecord');
     }
 
-    mount(el('header', { className: 'topbar' }, [backButton(), title]), stage);
+    mount(el('header', { className: 'topbar' }, [backButton(), title]), stage, slider);
     app.classList.add('deck-view');
     setPageColor(PARROT.color);
   }
