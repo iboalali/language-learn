@@ -42,6 +42,8 @@ The mirror card has a 📷 switch that shows the front camera inside the mirror,
 
 The 🦜 tile opens a parrot that repeats what it hears in a higher voice (`js/parrot.js`). A slider behind the ⚙️ button, on the parrot's page and on the home screen, makes the voice higher or deeper, and the choice is remembered. It listens by itself, waits until nobody has spoken for half a second (`SILENCE_SECONDS`), answers, and listens again. One phrase lasts at most 10 seconds. A tap on the parrot says the last phrase again.
 
+The parrot cleans up what it hears before it repeats it. `js/rnnoise.wasm` ([RNNoise](https://github.com/xiph/rnnoise), license in `js/rnnoise-license.txt`) removes steady noise such as a fan while listening, and the pauses between words are turned down, so music or people further away are heard less. It cannot separate two voices that speak at the same time. All of it runs on the device.
+
 The microphone runs only while the parrot is open and on screen. What it hears stays in the page's memory until the parrot is closed, and it is never saved or sent. `PITCH_RANGE` sets the slider's limits and the standard pitch in semitones; the speed always stays the same. Like the mirror's camera, it needs `https://` or `localhost`.
 
 ## Recording your own voice

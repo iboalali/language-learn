@@ -73,6 +73,25 @@ const Parrot = (() => {
     return Math.sqrt(sum / samples.length);
   }
 
+  // Turns down the pauses, where only the room is heard. The room is what was heard before the voice, such as music or people further away.
+  function quietPauses(samples, rate, room) {
+    const size = Math.round(rate * 0.01);
+    const count = Math.ceil(samples.length / size);
+    const levels = Array.from({ length: count }, (_, i) => loudness(samples.subarray(i * size, (i + 1) * size)));
+    const loudest = Math.max(...levels);
+    const limit = Math.min(room * 1.6, loudest * 0.2);
+    // The soft start and end of a word stay.
+    const hold = 7;
+    let gain = 1;
+    for (let i = 0; i < count; i++) {
+      const isVoice = levels.slice(Math.max(0, i - hold), i + hold + 1).some((level) => level > limit);
+      const next = gain + ((isVoice ? 1 : 0.08) - gain) * 0.4;
+      for (let j = 0; j < size && i * size + j < samples.length; j++) samples[i * size + j] *= gain + ((next - gain) * j) / size;
+      gain = next;
+    }
+    return samples;
+  }
+
   function pitch() {
     const saved = Number(localStorage.getItem(PITCH_KEY) ?? PITCH_RANGE.standard);
     return saved >= PITCH_RANGE.min && saved <= PITCH_RANGE.max ? saved : PITCH_RANGE.standard;
@@ -131,6 +150,8 @@ const Parrot = (() => {
     let blocks = [];
     let voiced = 0;
     let lastLoud = 0;
+    let room = 0;
+    let loudest = 0;
 
     function setState(value) {
       state = value;
@@ -142,6 +163,7 @@ const Parrot = (() => {
       deafUntil = context.currentTime + deafSeconds;
       blocks = [];
       voiced = 0;
+      loudest = 0;
       setState('waiting');
     }
 
@@ -152,10 +174,13 @@ const Parrot = (() => {
       // The room's own noise level: it follows quiet moments quickly and loud ones slowly.
       noise = level < noise ? noise + (level - noise) * 0.3 : noise * 2 ** (seconds / 4);
       noise = Math.min(Math.max(noise, 0.001), 0.1);
-      const loud = level > (voiced ? Math.max(0.008, noise * 2) : Math.max(0.014, noise * 3.5));
+      // Next to a voice, sound that is much softer than it counts as silence, so music or a television does not keep the parrot waiting.
+      const loud = level > (voiced ? Math.max(0.008, noise * 2, loudest * 0.15) : Math.max(0.014, noise * 3.5));
+      loudest = voiced || loud ? Math.max(level, loudest * 2 ** (-seconds / 2)) : 0;
 
       blocks.push(block);
       if (loud) {
+        if (!voiced) room = blocks.length > 1 ? loudness(join(blocks.slice(0, -1))) : 0;
         voiced += seconds;
         lastLoud = blocks.length;
       }
@@ -177,7 +202,7 @@ const Parrot = (() => {
       if (state !== 'hearing') return;
       onLevel(Math.min(1, level * 6));
       if (quiet >= SILENCE_SECONDS || blocks.length * seconds >= MAX_SECONDS) {
-        phrase = join(blocks.slice(0, lastLoud + Math.ceil(TAIL_SECONDS / seconds)));
+        phrase = quietPauses(join(blocks.slice(0, lastLoud + Math.ceil(TAIL_SECONDS / seconds))), context.sampleRate, room);
         talk();
       }
     }
@@ -218,6 +243,7 @@ const Parrot = (() => {
       state = 'starting';
       let opened = null;
       let audio = null;
+      let rnnoise = null;
       const discard = () => {
         opened?.getTracks().forEach((track) => track.stop());
         audio?.close();
@@ -230,6 +256,10 @@ const Parrot = (() => {
           audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
         });
         await audio.audioWorklet.addModule('js/parrot-worklet.js');
+        // Without this file the parrot still works, only with more noise.
+        rnnoise = await fetch('js/rnnoise.wasm')
+          .then((response) => (response.ok ? response.arrayBuffer() : null))
+          .catch(() => null);
         await audio.resume();
       } catch {
         discard();
@@ -245,7 +275,7 @@ const Parrot = (() => {
       context = audio;
       stream.getAudioTracks()[0].onended = stop;
       const rumble = new BiquadFilterNode(context, { type: 'highpass', frequency: 100 });
-      const ear = new AudioWorkletNode(context, 'parrot-ear', { numberOfOutputs: 0, channelCount: 1, channelCountMode: 'explicit' });
+      const ear = new AudioWorkletNode(context, 'parrot-ear', { numberOfOutputs: 0, channelCount: 1, channelCountMode: 'explicit', processorOptions: { rnnoise } });
       ear.port.onmessage = (e) => {
         if (current === request) hear(e.data);
       };
