@@ -587,6 +587,8 @@
 
     function show(state) {
       card.dataset.state = state;
+      // A press only turns the microphone on.
+      card.disabled = !['off', 'unavailable'].includes(state);
       status.textContent = t('parrot' + state[0].toUpperCase() + state.slice(1));
     }
 
@@ -610,7 +612,7 @@
       };
       card.addEventListener('click', () => {
         pop(card);
-        parrot.press();
+        parrot.start();
       });
       const tryPitch = () => parrot.tryPitch(pitchSampleUrl()).catch(() => {});
       settings = settingsButton(() => (dialog = openPitchSettings(tryPitch)));

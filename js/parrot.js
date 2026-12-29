@@ -300,16 +300,6 @@ const Parrot = (() => {
       setState('off');
     }
 
-    // Turns the microphone on, or says the last thing again.
-    function press() {
-      if (state === 'off' || state === 'unavailable') start();
-      else repeat();
-    }
-
-    function repeat() {
-      if (phrase && (state === 'waiting' || state === 'talking')) talk();
-    }
-
     // Lets a changed pitch be heard on the last thing that was said, or on the voice clip when nothing was said yet.
     async function tryPitch(url) {
       if (state === 'off' || state === 'unavailable') {
@@ -323,10 +313,10 @@ const Parrot = (() => {
         if (current !== request) return;
         phrase ||= clip.getChannelData(0);
       }
-      repeat();
+      if (phrase && (state === 'waiting' || state === 'talking')) talk();
     }
 
-    return { start, stop, press, tryPitch };
+    return { start, stop, tryPitch };
   }
 
   return { supported, create, pitch, setPitch, sample, PITCH_RANGE };

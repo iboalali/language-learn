@@ -266,7 +266,7 @@ button {
 }
 
 .tile:is(:active, .pressed),
-.card:is(:active, .pressed) {
+.card:is(:active, .pressed):not(:disabled) {
   transform: translateY(4px);
   box-shadow: 0 2px 0 var(--shadow-color);
 }
@@ -506,6 +506,10 @@ button {
 }
 
 /* The ring and the parrot follow the loudness of the voice. */
+.parrot-card:disabled {
+  cursor: default;
+}
+
 .parrot-card .label {
   min-height: 2.6em;
   font-size: clamp(1.4rem, 5.5vmin, 2.6rem);
