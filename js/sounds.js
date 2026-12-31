@@ -2,7 +2,7 @@
 const SOUNDS = {
   cat: 6,
   dog: 6,
-  cow: 1,
+  cow: 5,
   horse: 4,
   sheep: 6,
   chicken: 3,
@@ -14,9 +14,13 @@ const SOUNDS = {
   owl: 1,
   whale: 3,
   crocodile: 2,
+  monkey: 3,
+  frog: 3,
+  bee: 3,
+  tiger: 3,
 };
 
-// Where the sounds come from: the animal, the file's name on Wikimedia Commons, its author and its license. The settings show this list.
+// Where the sounds come from: the animal, the recording's name, its author, its license and its page. Without a page, the name is a file on Wikimedia Commons. The settings show this list.
 const SOUND_CREDITS = [
   ['cat', 'Felis silvestris catus meows.ogg', 'Tobias Puderer', 'CC BY-SA 3.0'],
   ['cat', 'Meow of a pleading cat.oga', 'Heismark', 'Public domain'],
@@ -28,6 +32,8 @@ const SOUND_CREDITS = [
   ['dog', 'Barking of a dog 2.ogg', 'Amada44', 'CC BY-SA 3.0'],
   ['dog', 'Perro ladrando.ogg', 'Armartinell', 'CC BY-SA 4.0'],
   ['cow', 'Mudchute cow 1.ogg', 'Secretlondon', 'CC BY-SA 3.0'],
+  ['cow', 'Cow moos 3', 'Joseph Sardin', 'CC0', 'https://bigsoundbank.com/s2383.html'],
+  ['cow', 'Cow moos 4', 'Joseph Sardin', 'CC0', 'https://bigsoundbank.com/s2384.html'],
   ['horse', 'Wiehern.ogg', 'Hü.', 'Public domain'],
   ['horse', 'Mares-Prefer-the-Voices-of-Highly-Fertile-Stallions-pone.0118468.s002.oga', 'Lemasson A, Remeuf K, Trabalon M, Cuir F, Hausberger M', 'CC BY 4.0'],
   ['horse', 'Mares-Prefer-the-Voices-of-Highly-Fertile-Stallions-pone.0118468.s003.oga', 'Lemasson A, Remeuf K, Trabalon M, Cuir F, Hausberger M', 'CC BY 4.0'],
@@ -51,4 +57,9 @@ const SOUND_CREDITS = [
   ['whale', 'Humpbackwhale2.ogg', 'Spyrogumas', 'CC0'],
   ['whale', 'Akhumphi1x.ogg', 'NOAA', 'Public domain'],
   ['crocodile', '27alligator2bellow.ogg', '', 'Public domain'],
+  ['monkey', 'Monkey Sounds', 'AntumDeluge', 'CC0', 'https://opengameart.org/content/monkey-sounds'],
+  ['frog', 'One frog', 'Joseph Sardin', 'CC0', 'https://bigsoundbank.com/s0819.html'],
+  ['bee', 'Bumblebee 1', 'Joseph Sardin', 'CC0', 'https://bigsoundbank.com/s1000.html'],
+  ['bee', 'Bumblebee 2', 'Joseph Sardin', 'CC0', 'https://bigsoundbank.com/s1001.html'],
+  ['tiger', '439280 schots angry-tiger.wav', 'schots', 'CC0'],
 ];

@@ -300,12 +300,12 @@
       const [, kind, version] = license.match(/^CC (BY(?:-SA)?) ([\d.]+)$/) || [];
       return kind && `https://creativecommons.org/licenses/${kind.toLowerCase()}/${version}/`;
     };
-    const rows = SOUND_CREDITS.map(([id, file, author, license]) => {
+    const rows = SOUND_CREDITS.map(([id, file, author, license, page]) => {
       const url = licenseUrl(license);
       return el('li', {}, [
         el('span', { className: 'credit-animal', textContent: animals.find((a) => a.id === id).emoji }),
         el('span', { dir: 'ltr' }, [
-          link(`https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file.replaceAll(' ', '_'))}`, file.replace(/\.\w+$/, '')),
+          link(page || `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file.replaceAll(' ', '_'))}`, file.replace(/\.\w+$/, '')),
           author && `, ${author}`,
           ', ',
           url ? link(url, license) : license,
