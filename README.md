@@ -27,7 +27,7 @@ All words live in `js/data.js`:
 
 The pictures are [Noto Emoji](https://github.com/googlefonts/noto-emoji) SVGs by Google, under the Apache License 2.0 (`images/emoji/LICENSE`). Emoji fonts store their pictures as small bitmaps, so the SVGs keep the cards sharp at any size.
 
-The animal sounds come from [Wikimedia Commons](https://commons.wikimedia.org/), [BigSoundBank](https://bigsoundbank.com/) and [OpenGameArt](https://opengameart.org/), cut and adjusted in loudness. Some are in the public domain, the others are under a Creative Commons license, which the cut versions keep. `SOUND_CREDITS` in `js/sounds.js` names the recording, author and license of each one, and the settings show the same list.
+The animal sounds come from [Wikimedia Commons](https://commons.wikimedia.org/), [BigSoundBank](https://bigsoundbank.com/), [OpenGameArt](https://opengameart.org/) and [NOAA Fisheries](https://www.fisheries.noaa.gov/national/science-data/sounds-ocean-mammals), cut and adjusted in loudness. Four of the dolphin sounds play at half speed, because real whistles are too high for a phone speaker. Some are in the public domain, the others are under a Creative Commons license, which the cut versions keep. `SOUND_CREDITS` in `js/sounds.js` names the recording, author and license of each one, and the settings show the same list.
 
 ## Using it
 

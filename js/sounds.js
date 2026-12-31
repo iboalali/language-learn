@@ -18,6 +18,11 @@ const SOUNDS = {
   frog: 3,
   bee: 3,
   tiger: 3,
+  penguin: 4,
+  camel: 3,
+  zebra: 1,
+  mouse: 1,
+  dolphin: 6,
 };
 
 // Where the sounds come from: the animal, the recording's name, its author, its license and its page. Without a page, the name is a file on Wikimedia Commons. The settings show this list.
@@ -62,4 +67,12 @@ const SOUND_CREDITS = [
   ['bee', 'Bumblebee 1', 'Joseph Sardin', 'CC0', 'https://bigsoundbank.com/s1000.html'],
   ['bee', 'Bumblebee 2', 'Joseph Sardin', 'CC0', 'https://bigsoundbank.com/s1001.html'],
   ['tiger', '439280 schots angry-tiger.wav', 'schots', 'CC0'],
+  ['penguin', 'Penguin Sounds', 'Bidone, AntumDeluge', 'CC0', 'https://opengameart.org/content/penguin-sounds'],
+  ['camel', 'Camel Groan', 'craigsmith, AntumDeluge', 'CC0', 'https://opengameart.org/content/camel-groan'],
+  ['zebra', 'Zebra Whinny', 'Peet J van Eeden, AntumDeluge', 'CC BY 4.0', 'https://opengameart.org/content/zebra-whinny'],
+  ['mouse', 'Mouse Imitation', 'AntumDeluge', 'CC0', 'https://opengameart.org/content/mouse-imitation'],
+  ['dolphin', 'Bottlenose dolphin', 'NOAA Fisheries', 'Public domain', 'https://www.fisheries.noaa.gov/national/science-data/sounds-ocean-mammals'],
+  ['dolphin', 'Atlantic spotted dolphin', 'NOAA Fisheries', 'Public domain', 'https://www.fisheries.noaa.gov/national/science-data/sounds-ocean-mammals'],
+  ['dolphin', 'Atlantic white-sided dolphin', 'NOAA Fisheries', 'Public domain', 'https://www.fisheries.noaa.gov/national/science-data/sounds-ocean-mammals'],
+  ['dolphin', 'Short-beaked common dolphin', 'NOAA Fisheries', 'Public domain', 'https://www.fisheries.noaa.gov/national/science-data/sounds-ocean-mammals'],
 ];
