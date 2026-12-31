@@ -1,6 +1,6 @@
 // Serves the app from the cache so it opens offline, and refreshes the cache from the network in the background.
 // Bump VERSION when files are added or removed, so old caches are cleared. Card pictures and voice clips are added from js/data.js.
-const VERSION = 'v15';
+const VERSION = 'v16';
 const CACHE = `first-words-${VERSION}`;
 const FILES = [
   './',
@@ -8,6 +8,7 @@ const FILES = [
   'manifest.webmanifest',
   'css/style.css',
   'js/voices.js',
+  'js/sounds.js',
   'js/data.js',
   'js/zip.js',
   'js/recordings.js',
@@ -28,9 +29,9 @@ const FILES = [
 ];
 
 // The pictures and clips follow the word list, so they are read from it rather than listed here.
-importScripts('js/voices.js', 'js/data.js');
+importScripts('js/voices.js', 'js/sounds.js', 'js/data.js');
 const ENTRIES = [MIX, PARROT, ...CATEGORIES, ...CATEGORIES.flatMap((c) => c.items)];
-FILES.push(...new Set(ENTRIES.flatMap((entry) => [entry.img, ...Object.values(entry.audio)])));
+FILES.push(...new Set(ENTRIES.flatMap((entry) => [entry.img, ...Object.values(entry.audio), ...(entry.sounds || [])])));
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

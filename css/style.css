@@ -505,6 +505,90 @@ button {
   }
 }
 
+/* The animal moves with its sound, and rings spread out from behind it. */
+.sound-slot .big-card {
+  padding-bottom: 124px;
+}
+
+.sound-btn {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 32px;
+  width: 92px;
+  height: 92px;
+  margin-inline: auto;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c) var(--tile-mix), var(--bg));
+  box-shadow: var(--shadow);
+  font-family: var(--emoji);
+  font-size: 2.6rem;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+/* A finger that lands just beside the button still presses it. */
+.sound-btn::before {
+  content: "";
+  position: absolute;
+  inset: -16px;
+  border-radius: 50%;
+}
+
+.sound-btn:is(:active, .pressed) {
+  transform: translateY(4px) scale(0.95);
+  box-shadow: 0 2px 0 var(--shadow-color);
+}
+
+.parent-mode .sound-btn {
+  display: none;
+}
+
+.sound-slot .pic {
+  position: relative;
+}
+
+.sounding .pic img {
+  position: relative;
+  transform: translateY(calc(-7% * var(--level, 0))) rotate(calc(7deg * var(--level, 0) * var(--sway, 0))) scale(calc(1 + 0.16 * var(--level, 0)));
+}
+
+.sounding .pic::before,
+.sounding .pic::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1em;
+  height: 1em;
+  margin: -0.5em;
+  border-radius: 50%;
+  background: var(--c);
+  opacity: 0;
+  animation: ripple 1.2s ease-out infinite;
+}
+
+.sounding .pic::after {
+  animation-delay: 0.6s;
+}
+
+@keyframes ripple {
+  0% { transform: scale(0.7); opacity: 0.6; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+/* On a low card, such as on a phone held sideways, the button stands beside the picture. */
+@container (max-height: 420px) {
+  .sound-slot .big-card {
+    padding-bottom: 12px;
+  }
+
+  .sound-btn {
+    inset-inline: auto 28px;
+    bottom: calc(50% - 46px);
+  }
+}
+
 /* The ring and the parrot follow the loudness of the voice. */
 .parrot-card:disabled {
   cursor: default;
@@ -783,6 +867,45 @@ button {
   accent-color: #2e9d5b;
 }
 
+.sound-credits {
+  margin-top: 16px;
+}
+
+.sound-credits summary {
+  padding: 10px 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sound-credits ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+
+.sound-credits li {
+  text-align: start;
+  display: flex;
+  gap: 10px;
+}
+
+.sound-credits li > :last-child {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sound-credits a {
+  color: inherit;
+}
+
+.credit-animal {
+  font-family: var(--emoji);
+}
+
 .settings-updated {
   margin: 16px 0 0;
   color: var(--muted);
@@ -842,7 +965,13 @@ button {
     animation: none;
   }
 
-  .parrot-card[data-state="talking"] .pic img {
+  .parrot-card[data-state="talking"] .pic img,
+  .sounding .pic img {
     transform: none;
+  }
+
+  .sounding .pic::before,
+  .sounding .pic::after {
+    animation: none;
   }
 }

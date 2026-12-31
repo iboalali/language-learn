@@ -21,14 +21,19 @@ All words live in `js/data.js`:
 - Each item's picture is the SVG for its emoji in `images/emoji/`, chosen by `emojiImage()`. A new emoji needs its file from Noto Emoji's [`2D/svg`](https://github.com/googlefonts/noto-emoji/tree/main/2D/svg) folder; the file name is `emoji_u` plus the emoji's code points in hex, without `fe0f`. Passing `{ img: 'path/to/picture.svg' }` as the item's last argument shows another picture instead.
 - `js/voices.js` lists the words that have a voice clip in `audio/<language>/<id>.mp3` (`category-<id>.mp3` for a category name). A word that is not listed uses the device voice.
 - `js/player.js` plays the clips. It decodes the clips of nearby cards ahead of time and skips the silence at the start of a file, so the voice starts together with the card's animation.
+- `js/sounds.js` lists how many sounds each animal has in `audio/animals/<id>-<number>.mp3`, and where they come from. An animal that is not listed gets no 🔊 button.
 
 ## Credits
 
 The pictures are [Noto Emoji](https://github.com/googlefonts/noto-emoji) SVGs by Google, under the Apache License 2.0 (`images/emoji/LICENSE`). Emoji fonts store their pictures as small bitmaps, so the SVGs keep the cards sharp at any size.
 
+The animal sounds come from [Wikimedia Commons](https://commons.wikimedia.org/), cut and adjusted in loudness. Some are in the public domain, the others are under a Creative Commons license, which the cut versions keep. `SOUND_CREDITS` in `js/sounds.js` names the file, author and license of each one, and the settings show the same list.
+
 ## Using it
 
 The home screen shows the categories. A category shows one big card at a time: tap it to hear the word, swipe up for the next card and down for the previous one. The list wraps around at both ends. On a computer, the arrow keys and the mouse wheel do the same. Slide along the dots at the side to flip through the cards quickly, or tap a dot to jump to its card. Each new card says its word as it appears.
+
+Many animals have a round 🔊 button under their picture. The picture says the word, and the button plays the animal, a different recording each time if there are several.
 
 The 🎲 tile (مُنَوَّعات) opens 20 random cards from all categories, each in its category's color. It reshuffles every time it is opened. `MIX` in `js/data.js` sets its name, color and size.
 

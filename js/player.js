@@ -53,8 +53,22 @@ const Player = (() => {
     for (const url of urls) if (url) load(url).loading.catch(() => {});
   }
 
+  // Calls back with the loudness from 0 to 1 for as long as the source plays.
+  function follow(source, onLevel, isPlaying) {
+    const meter = new AnalyserNode(context, { fftSize: 1024 });
+    const samples = new Float32Array(meter.fftSize);
+    source.connect(meter);
+    const measure = () => {
+      if (!isPlaying()) return;
+      meter.getFloatTimeDomainData(samples);
+      onLevel(Math.min(1, Math.sqrt(samples.reduce((sum, s) => sum + s * s, 0) / samples.length) * 6));
+      requestAnimationFrame(measure);
+    };
+    measure();
+  }
+
   // Calls onEnd when the clip has played, or onFail when it cannot be played. Neither is called after stop().
-  function play(url, onEnd, onFail) {
+  function play(url, onEnd, onFail, onLevel) {
     let stopped = false;
     let source = null;
     let element = null;
@@ -64,7 +78,11 @@ const Player = (() => {
       source = context.createBufferSource();
       source.buffer = buffer;
       source.connect(context.destination);
-      source.onended = onEnd;
+      source.onended = () => {
+        stopped = true;
+        onEnd();
+      };
+      if (onLevel) follow(source, onLevel, () => !stopped);
       source.start(0, offset);
       clearTimeout(idleTimer);
       idleTimer = setTimeout(() => context.suspend().catch(() => {}), buffer.duration * 1000 + IDLE_MS);

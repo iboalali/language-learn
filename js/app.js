@@ -66,7 +66,7 @@
       currentAudio = null;
     }
     if (speech) speech.cancel();
-    document.querySelectorAll('.speaking').forEach((el) => el.classList.remove('speaking'));
+    document.querySelectorAll('.speaking, .sounding').forEach((el) => el.classList.remove('speaking', 'sounding'));
   }
 
   function clipUrl(entry) {
@@ -292,6 +292,33 @@
     return dialog;
   }
 
+  // The licenses of the animal sounds ask for the author, the source and the license to be named.
+  function soundCredits() {
+    const animals = CATEGORIES.find((c) => c.id === 'animals').items;
+    const link = (href, textContent) => el('a', { href, textContent, target: '_blank', rel: 'noopener' });
+    const licenseUrl = (license) => {
+      const [, kind, version] = license.match(/^CC (BY(?:-SA)?) ([\d.]+)$/) || [];
+      return kind && `https://creativecommons.org/licenses/${kind.toLowerCase()}/${version}/`;
+    };
+    const rows = SOUND_CREDITS.map(([id, file, author, license]) => {
+      const url = licenseUrl(license);
+      return el('li', {}, [
+        el('span', { className: 'credit-animal', textContent: animals.find((a) => a.id === id).emoji }),
+        el('span', { dir: 'ltr' }, [
+          link(`https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file.replaceAll(' ', '_'))}`, file.replace(/\.\w+$/, '')),
+          author && `, ${author}`,
+          ', ',
+          url ? link(url, license) : license,
+        ].filter(Boolean)),
+      ]);
+    });
+    return el('details', { className: 'sound-credits' }, [
+      el('summary', { textContent: t('soundCredits') }),
+      el('p', { className: 'settings-help', textContent: t('soundCreditsHelp') }),
+      el('ul', {}, rows),
+    ]);
+  }
+
   function openSettings() {
     stopSpeaking();
     const status = el('p', { className: 'settings-status', role: 'status' });
@@ -361,6 +388,7 @@
       el('div', { className: 'settings-actions' }, [saveBtn, restoreBtn, input]),
       status,
       closeBtn,
+      soundCredits(),
       el('p', { className: 'settings-updated', textContent: t('updated') + publishedAt() }),
     ]);
     closeBtn.addEventListener('click', () => dialog.close());
@@ -700,7 +728,30 @@
         slot.append(mirror.controls);
         slot.classList.add('mirror-slot');
       }
+      if (entry.sounds?.length) {
+        slot.append(soundButton(entry, node));
+        slot.classList.add('sound-slot');
+      }
       return slot;
+    }
+
+    // The button that plays the animal, apart from the picture, which says the word.
+    function soundButton(entry, node) {
+      const button = el('button', { className: 'sound-btn', textContent: '🔊', ariaLabel: t('animalSound'), title: t('animalSound') });
+      let last = null;
+      button.addEventListener('click', () => {
+        stopSpeaking();
+        const others = entry.sounds.filter((url) => url !== last);
+        last = others.length ? others[Math.floor(Math.random() * others.length)] : last;
+        const end = () => node.classList.remove('sounding');
+        node.classList.remove('pop');
+        node.classList.add('sounding');
+        currentAudio = Player.play(last, end, end, (level) => {
+          node.style.setProperty('--level', level);
+          node.style.setProperty('--sway', Math.sin(performance.now() / 90));
+        });
+      });
+      return button;
     }
 
     function mirrorOff() {
@@ -717,7 +768,7 @@
 
     function preloadNearby() {
       const nearby = [0, 1, -1, 2, -2].map((step) => items[(index + step + items.length * 2) % items.length]);
-      Player.preload(nearby.map(clipUrl));
+      Player.preload([...nearby.map(clipUrl), ...(items[index].sounds || [])]);
     }
 
     function updateDots() {

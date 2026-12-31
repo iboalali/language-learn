@@ -55,6 +55,9 @@ const UI = {
     parrotTalking: 'الآن دوري!',
     parrotOff: 'اضغط على الببغاء للبدء.',
     parrotUnavailable: 'الميكروفون غير متاح. تحقّق من إذن الميكروفون لهذه الصفحة، ثم اضغط على الببغاء.',
+    animalSound: 'صوت الحيوان',
+    soundCredits: 'مصادر أصوات الحيوانات',
+    soundCreditsHelp: 'التسجيلات من ويكيميديا كومنز، وقد قُصّت وعُدّل مستوى صوتها. تبقى النسخ المعدّلة تحت رخصة التسجيل الأصلي.',
     parrotPitch: 'صوت الببغاء',
     parrotPitchHelp: 'حرّك المؤشر ليصبح صوت الببغاء أغلظ أو أرفع.',
     micUnavailable: 'الميكروفون غير متاح: ',
@@ -104,6 +107,9 @@ const UI = {
     parrotTalking: 'Jetzt bin ich dran!',
     parrotOff: 'Tippe auf den Papagei, um zu starten.',
     parrotUnavailable: 'Das Mikrofon ist nicht verfügbar. Prüfe, ob diese Seite es benutzen darf, und tippe dann auf den Papagei.',
+    animalSound: 'Tierstimme',
+    soundCredits: 'Quellen der Tierstimmen',
+    soundCreditsHelp: 'Die Aufnahmen stammen von Wikimedia Commons. Sie wurden gekürzt und in der Lautstärke angepasst und stehen weiter unter der Lizenz des Originals.',
     parrotPitch: 'Stimme des Papageis',
     parrotPitchHelp: 'Schiebe den Regler, um die Stimme tiefer oder höher zu machen.',
     micUnavailable: 'Das Mikrofon ist nicht verfügbar: ',
@@ -153,6 +159,9 @@ const UI = {
     parrotTalking: 'My turn!',
     parrotOff: 'Tap the parrot to start.',
     parrotUnavailable: 'The microphone is not available. Check that this page is allowed to use it, then tap the parrot.',
+    animalSound: 'Animal sound',
+    soundCredits: 'Sound credits',
+    soundCreditsHelp: 'The recordings come from Wikimedia Commons. They were cut and their loudness was adjusted, and they keep the license of the original.',
     parrotPitch: 'The parrot’s voice',
     parrotPitchHelp: 'Move the slider to make the voice deeper or higher.',
     micUnavailable: 'The microphone is not available: ',
@@ -447,6 +456,9 @@ for (const entry of [MIX, PARROT, ...CATEGORIES]) entry.img = emojiImage(entry.e
 function addAudio(entry, clip) {
   const languages = Object.keys(VOICES).filter((language) => VOICES[language].includes(clip));
   entry.audio = Object.fromEntries(languages.map((language) => [language, `audio/${language}/${clip}.mp3`]));
+}
+for (const entry of CATEGORIES.find((c) => c.id === 'animals').items) {
+  entry.sounds = Array.from({ length: SOUNDS[entry.id] || 0 }, (_, i) => `audio/animals/${entry.id}-${i + 1}.mp3`);
 }
 addAudio(MIX, 'category-mix');
 addAudio(PARROT, 'category-parrot');
